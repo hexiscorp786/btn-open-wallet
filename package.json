@@ -19,7 +19,7 @@
     "@digitalbazaar/credentials-context": "^3.2.0",
     "@digitalbazaar/data-integrity-context": "^2.0.1",
     "@electric-sql/pglite": "^0.5.16",
-    "@noble/post-quantum": "^0.7.1",
+    "@noble/post-quantum": "^0.8.0",
     "@peculiar/x509": "^3.1.0",
     "@simplewebauthn/server": "^13.3.3",
     "ajv": "^8.20.0",
