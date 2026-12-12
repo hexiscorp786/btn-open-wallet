@@ -53,6 +53,6 @@
     "inji"
   ],
   "devDependencies": {
-    "marked": "^15.0.0"
+    "marked": "^18.4.1"
   }
 }
