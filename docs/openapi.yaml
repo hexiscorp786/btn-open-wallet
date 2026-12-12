@@ -1,0 +1,163 @@
+openapi: 3.0.3
+info:
+  title: BTN Open Wallet - public protocol endpoints
+  version: 1.0.0
+  description: >
+    The endpoints other wallets, issuers and verifiers talk to. These follow (a profile of) W3C DID Core / did:web,
+    OpenID4VCI 1.0, OpenID4VP 1.0 and the W3C Bitstring Status List. See docs/STANDARDS.md for exact conformance.
+    The signed-in wallet API (/api/...) is described in docs/API.md.
+  license: { name: Apache-2.0, url: https://www.apache.org/licenses/LICENSE-2.0 }
+servers:
+  - url: https://wallet.example
+paths:
+  /wallets/{id}/did.json:
+    get: { summary: DID document of a wallet (did:web), parameters: [{ $ref: '#/components/parameters/id' }], responses: { '200': { description: DID document, content: { application/json: { schema: { $ref: '#/components/schemas/DidDocument' } } } }, '404': { description: Not found } } }
+  /wallets/{id}/users/{uid}/did.json:
+    get:
+      summary: DID document of a person (signer) inside a wallet
+      parameters: [{ $ref: '#/components/parameters/id' }, { name: uid, in: path, required: true, schema: { type: string } }]
+      responses: { '200': { description: DID document }, '404': { description: Not found } }
+  /issuers/{slug}/did.json:
+    get: { summary: DID document of an issuer (test kit; real issuers host their own), parameters: [{ $ref: '#/components/parameters/slug' }], responses: { '200': { description: DID document } } }
+  /issuers/{slug}/.well-known/openid-credential-issuer:
+    get: { summary: OpenID4VCI issuer metadata, parameters: [{ $ref: '#/components/parameters/slug' }], responses: { '200': { description: Metadata, content: { application/json: { schema: { $ref: '#/components/schemas/IssuerMetadata' } } } } } }
+  /issuers/{slug}/offers/{id}:
+    get:
+      summary: Credential offer object (target of credential_offer_uri)
+      parameters: [{ $ref: '#/components/parameters/slug' }, { $ref: '#/components/parameters/id' }, { name: c, in: query, schema: { type: string } }]
+      responses: { '200': { description: Offer, content: { application/json: { schema: { $ref: '#/components/schemas/CredentialOffer' } } } } }
+  /issuers/{slug}/token:
+    post:
+      summary: Token endpoint (pre-authorised code grant)
+      parameters: [{ $ref: '#/components/parameters/slug' }]
+      requestBody: { required: true, content: { application/x-www-form-urlencoded: { schema: { type: object, required: [grant_type, pre-authorized_code], properties: { grant_type: { type: string, enum: ['urn:ietf:params:oauth:grant-type:pre-authorized_code'] }, pre-authorized_code: { type: string } } } } } }
+      responses: { '200': { description: Token, content: { application/json: { schema: { type: object, properties: { access_token: { type: string }, token_type: { type: string }, expires_in: { type: integer }, c_nonce: { type: string }, c_nonce_expires_in: { type: integer } } } } } }, '400': { description: OAuth error } }
+  /issuers/{slug}/credential:
+    post:
+      summary: Credential endpoint
+      parameters: [{ $ref: '#/components/parameters/slug' }]
+      security: [{ bearer: [] }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [credential_configuration_id], properties: { credential_configuration_id: { type: string }, proofs: { type: object, properties: { jwt: { type: array, items: { type: string }, description: 'proof JWT, typ openid4vci-proof+jwt' } } } } } } } }
+      responses: { '200': { description: Issued, content: { application/json: { schema: { type: object, properties: { credentials: { type: array, items: { type: object, properties: { credential: { type: string, description: SD-JWT (vc+sd-jwt) } } } }, credential: { type: string } } } } } } }
+  /wallets/{id}/inbox:
+    post:
+      summary: A verifier pushes a signed presentation request to the wallet (service BTNWalletInbox in the wallet DID document)
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [request_uri], properties: { request_uri: { type: string } } } } } }
+      responses: { '202': { description: '{inbox_id, status: answered_auto | pending}' }, '400': { description: Invalid or unsigned request } }
+  /proofs/{id}:
+    get:
+      summary: Proof package created by a holder (needs the secret k from the link)
+      parameters: [{ $ref: '#/components/parameters/id' }, { name: k, in: query, required: true, schema: { type: string } }]
+      responses: { '200': { description: '{format, holder, purpose, aud, nonce, vp_token, consent_receipt, expiresAt}' }, '400': { description: Expired, withdrawn or view limit reached }, '404': { description: Not found or wrong secret } }
+  /proofs/{id}/verify:
+    get:
+      summary: Verified view of a proof
+      parameters: [{ $ref: '#/components/parameters/id' }, { name: k, in: query, required: true, schema: { type: string } }]
+      responses: { '200': { description: '{ok, credentials:[{type, ok, shared, checks}], consent}' } }
+  /verify/presentation:
+    post:
+      summary: Check any proof package (vp_token + aud + nonce)
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [vp_token, aud, nonce], properties: { vp_token: { type: object }, aud: { type: string }, nonce: { type: string }, holder: { type: string }, consent_receipt: { type: string } } } } } }
+      responses: { '200': { description: Result } }
+  /btn-registry/events:
+    post:
+      summary: Submit a signed BTN event (JWT typ btn-event+jwt)
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [event], properties: { event: { type: string } } } } } }
+      responses: { '201': { description: '{receipt (btn-receipt+jwt), outcome}' }, '400': { description: 'invalid_event, invalid_signature, unknown_event_type, not_authorised' } }
+    get:
+      summary: Query events (references and hashes only)
+      parameters:
+        - { name: doc, in: query, schema: { type: string } }
+        - { name: credential, in: query, schema: { type: string } }
+        - { name: consent, in: query, schema: { type: string } }
+        - { name: actor, in: query, schema: { type: string } }
+        - { name: type, in: query, schema: { type: string } }
+        - { name: after, in: query, schema: { type: integer } }
+        - { name: limit, in: query, schema: { type: integer } }
+      responses: { '200': { description: '{events}' } }
+  /btn-registry/event-types:
+    get: { summary: BTN event vocabulary, responses: { '200': { description: '{spec, categories, types}' } } }
+  /btn-registry/consents/{id}:
+    get:
+      summary: Consent Registry status (with signed statusToken)
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      responses: { '200': { description: '{status: active | revoked | expired | exhausted, consentType, validUntil, maxUses, useCount, receiptHash, statusToken}' }, '404': { description: Not registered } }
+  /btn-registry/documents/{key}:
+    get:
+      summary: Document state and timeline (financing lock)
+      parameters: [{ name: key, in: path, required: true, schema: { type: string } }]
+      responses: { '200': { description: '{known, financing: {state: none | locked | financed | closed, heldBy}, events}' } }
+  /btn-registry/chain:
+    get: { summary: Re-check the registry hash chain, responses: { '200': { description: '{ok, events, head}' } } }
+  /issuers/{slug}/reissue:
+    post:
+      summary: Move a credential to another wallet (custom extension). Holder-signed request; the issuer answers with a normal OpenID4VCI offer.
+      parameters: [{ $ref: '#/components/parameters/slug' }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [move_request], properties: { move_request: { type: string, description: 'JWT typ el-move-request+jwt, signed by the credential-bound key. Payload: iss, aud, jti, nonce, iat, exp, optional new_holder (DID)' } } } } } }
+      responses:
+        '200': { description: Offer, content: { application/json: { schema: { type: object, properties: { offer_uri: { type: string }, deep_link: { type: string }, expires_at: { type: string }, credential_type: { type: string } } } } } }
+        '400': { description: 'Refused: invalid_request, unknown_credential, not_holder, not_movable, replayed' }
+  /wallets/{id}/exchange/requests/{rid}/object:
+    get:
+      summary: Signed OpenID4VP request object from a wallet asking another wallet (client_id = the asking wallet's DID)
+      parameters: [{ $ref: '#/components/parameters/id' }, { name: rid, in: path, required: true, schema: { type: string } }]
+      responses: { '200': { description: 'Signed JWT, typ oauth-authz-req+jwt' }, '404': { description: Unknown, expired or answered } }
+  /wallets/{id}/exchange/response/{rid}:
+    post:
+      summary: Answer a wallet-to-wallet request (one answer only)
+      parameters: [{ $ref: '#/components/parameters/id' }, { name: rid, in: path, required: true, schema: { type: string } }]
+      requestBody: { required: true, content: { application/x-www-form-urlencoded: { schema: { $ref: '#/components/schemas/PresentationResponse' } }, application/json: { schema: { $ref: '#/components/schemas/PresentationResponse' } } } }
+      responses: { '200': { description: 'Accepted: { accepted, request_id }' }, '400': { description: Bad state, already answered, or invalid } }
+  /issuers/{slug}/status/{purpose}:
+    get:
+      summary: Signed W3C Bitstring Status List credential (purpose revocation or suspension)
+      parameters: [{ $ref: '#/components/parameters/slug' }, { name: purpose, in: path, required: true, schema: { type: string, enum: [revocation, suspension] } }]
+      responses: { '200': { description: '{ token: <JWT> }', content: { application/json: { schema: { type: object, properties: { token: { type: string } } } } } } }
+  /issuers/{slug}/registry/{jti}:
+    get:
+      summary: CredentialRegistryEntry (extension) - status, superseded-by, notes raised
+      parameters: [{ $ref: '#/components/parameters/slug' }, { name: jti, in: path, required: true, schema: { type: string } }]
+      responses: { '200': { description: Entry, content: { application/json: { schema: { type: object, properties: { status: { type: string, enum: [active, revoked, suspended, superseded] }, supersededBy: { type: string }, notes: { type: array, items: { type: object } } } } } } } }
+  /verifiers/{slug}/did.json:
+    get: { summary: DID document of a verifier (test kit), parameters: [{ $ref: '#/components/parameters/slug' }], responses: { '200': { description: DID document } } }
+  /verifier/requests/{id}/object:
+    get:
+      summary: Signed OpenID4VP request object (request_uri target)
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      responses: { '200': { description: 'JWT, typ oauth-authz-req+jwt', content: { application/oauth-authz-req+jwt: { schema: { type: string } } } } }
+  /verifier/response/{id}:
+    post:
+      summary: direct_post response from a wallet
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded: { schema: { $ref: '#/components/schemas/PresentationResponse' } }
+          application/json: { schema: { $ref: '#/components/schemas/PresentationResponse' } }
+      responses: { '200': { description: Result }, '400': { description: Rejected or already answered } }
+  /verifier/notify/{id}:
+    post:
+      summary: Signed notice from a wallet about a later change (only if the exporter allowed updates)
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [notice], properties: { notice: { type: string, description: 'JWT typ el-notice+jwt signed by the wallet DID' } } } } } }
+      responses: { '200': { description: Accepted }, '400': { description: Invalid notice } }
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer }
+  parameters:
+    id: { name: id, in: path, required: true, schema: { type: string } }
+    slug: { name: slug, in: path, required: true, schema: { type: string } }
+  schemas:
+    DidDocument: { type: object, properties: { id: { type: string }, verificationMethod: { type: array, items: { type: object } }, assertionMethod: { type: array, items: { type: string } }, authentication: { type: array, items: { type: string } } } }
+    IssuerMetadata: { type: object, required: [credential_issuer, token_endpoint, credential_endpoint], properties: { credential_issuer: { type: string }, token_endpoint: { type: string }, credential_endpoint: { type: string }, reissue_endpoint: { type: string, description: 'optional extension: where a holder can ask to move a credential' }, credential_configurations_supported: { type: object } } }
+    CredentialOffer: { type: object, required: [credential_issuer, credential_configuration_ids, grants], properties: { credential_issuer: { type: string }, credential_configuration_ids: { type: array, items: { type: string } }, grants: { type: object } } }
+    PresentationResponse:
+      type: object
+      required: [state, vp_token]
+      properties:
+        state: { type: string }
+        vp_token: { description: 'JSON object (or JSON string when form-encoded): { <queryId>: [ "<sd-jwt>~<disclosures>~<kb-jwt>" ] }', type: string }
+        wallet_did: { type: string, description: extension }
+        consent_id: { type: string, description: extension }
+        consent_receipt: { type: string, description: 'extension: signed consent receipt, JWT typ btn-consent+jwt' }

@@ -1,0 +1,9 @@
+BTN Open Wallet
+Copyright the BTN Open Wallet contributors.
+
+This product includes material from the WE BUILD consortium
+(https://github.com/webuild-consortium), licensed under the Apache License, Version 2.0:
+  - vendor/webuild/schemas/*.json  (from webuild-attestation-rulebooks-catalog: SD-JWT VC attestation schemas)
+  - src/data/webuild-types.json     (generated from those schemas by scripts/import-webuild-types.mjs)
+The licence text is in vendor/webuild/LICENCE. WE BUILD is co-funded by the European Union; the views expressed
+here are those of the BTN Open Wallet contributors only.

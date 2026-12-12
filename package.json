@@ -1,0 +1,58 @@
+{
+  "name": "btn-open-wallet",
+  "version": "1.0.0",
+  "description": "Open wallet for verifiable trade credentials: W3C VC (SD-JWT), did:web, OpenID4VCI/VP, consent-based sharing. Includes issuer and verifier test kits.",
+  "type": "module",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test test/e2e.test.js test/crypto.test.js test/safefetch.test.js test/protocols-unit.test.js",
+    "build:site": "node scripts/build-site.mjs",
+    "interop:check": "cd interop && npm install --no-audit --no-fund && node cross-check.mjs"
+  },
+  "license": "Apache-2.0",
+  "dependencies": {
+    "@digitalbazaar/credentials-context": "^3.2.0",
+    "@digitalbazaar/data-integrity-context": "^2.0.1",
+    "@electric-sql/pglite": "^0.5.16",
+    "@noble/post-quantum": "^0.7.1",
+    "@peculiar/x509": "^3.1.0",
+    "@simplewebauthn/server": "^13.3.3",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
+    "cbor-x": "^1.6.9",
+    "cookie-parser": "^1.4.7",
+    "ed25519-signature-2020-context": "^1.1.0",
+    "express": "^4.22.3",
+    "express-rate-limit": "^8.7.5",
+    "helmet": "^8.3.0",
+    "jsonld": "^9.0.0",
+    "jsqr": "^1.4.0",
+    "pg": "^8.23.1",
+    "qrcode": "^1.5.4",
+    "reflect-metadata": "^0.2.2"
+  },
+  "keywords": [
+    "verifiable-credentials",
+    "wallet",
+    "sd-jwt",
+    "did-web",
+    "openid4vci",
+    "openid4vp",
+    "w3c",
+    "trade-finance",
+    "digital-identity",
+    "mdoc",
+    "iso-18013-5",
+    "vc-api",
+    "eudi",
+    "inji"
+  ],
+  "devDependencies": {
+    "marked": "^15.0.0"
+  }
+}

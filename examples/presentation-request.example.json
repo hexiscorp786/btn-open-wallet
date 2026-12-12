@@ -1,0 +1,11 @@
+{
+  "comment": "The query a verifier puts inside its signed request (DCQL-style). Ask for the least you need.",
+  "credentials": [
+    { "id": "iec", "type": "IECDIACredential",
+      "claims": [ { "name": "iec" }, { "name": "status" } ] },
+    { "id": "invoice", "type": "InvoiceCredential",
+      "claims": [ { "name": "invoiceNumber" }, { "name": "invoiceValue" }, { "name": "dueDate", "required": false } ] },
+    { "id": "shipping", "type": "ShippingBillCredential", "required": false,
+      "claims": [ { "name": "shippingBillNumber" }, { "name": "stage" } ] }
+  ]
+}

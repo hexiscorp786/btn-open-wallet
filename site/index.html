@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BTN Open Wallet: open-source wallet for verifiable trade credentials</title>
+<meta name="description" content="Open-source wallet, issuer and verifier kit for verifiable trade credentials: IEC, signing authority, invoices and shipping bills. Consent-based sharing, BTN event registry, built on W3C, IETF, OpenID and UN/CEFACT open standards.">
+<style>
+:root{--ink:#0b1f3a;--ink2:#26405f;--muted:#5d7089;--line:#dbe2ea;--bg:#f6f4ef;--card:#fff;--saffron:#e9962b;--saffron2:#fbe9cf;--green:#1f7a52;--green2:#dff1e7;--blue:#1e5aa8;--blue2:#e3edf9;--red:#b3362f;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+a{color:var(--blue)}img{max-width:100%;display:block}
+.wrap{max-width:1160px;margin:0 auto;padding:0 24px}
+code{font-family:var(--mono);font-size:.88em;background:#efeae0;padding:1px 6px;border-radius:5px}
+pre{font-family:var(--mono);font-size:14px;background:var(--ink);color:#e7eef7;padding:18px 20px;border-radius:12px;overflow:auto;line-height:1.55;margin:0}
+pre .c{color:#8fa6c2}
+/* top bar */
+.top{position:sticky;top:0;z-index:10;background:rgba(246,244,239,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:22px;height:60px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:750;color:var(--ink);text-decoration:none;letter-spacing:-.01em}
+.logo svg{width:28px;height:28px}
+.top nav{display:flex;gap:18px;margin-left:auto;font-size:15px}
+.top nav a{color:var(--ink2);text-decoration:none}.top nav a:hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:10px;font-weight:650;font-size:15px;text-decoration:none;border:1px solid var(--ink);color:var(--ink);background:transparent;white-space:nowrap}
+.btn.p{background:var(--ink);color:#fff}.btn.s{background:var(--saffron);border-color:var(--saffron);color:var(--ink)}
+.btn.sm{padding:7px 12px;font-size:14px}
+/* hero */
+.hero{padding:76px 0 40px;position:relative;overflow:hidden}
+.hero .grid{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center}
+.eyebrow{display:inline-block;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--green);background:var(--green2);padding:5px 10px;border-radius:999px}
+h1{font-family:var(--serif);font-weight:600;font-size:clamp(38px,5vw,60px);line-height:1.05;letter-spacing:-.02em;margin:18px 0 18px}
+h1 em{font-style:normal;background:linear-gradient(transparent 62%,var(--saffron2) 62%)}
+.lead{font-size:20px;color:var(--ink2);max-width:36em;margin:0 0 26px}
+.ctas{display:flex;flex-wrap:wrap;gap:12px}
+.hero-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 24px 60px -30px rgba(11,31,58,.35)}
+.flowmini{display:grid;gap:10px}
+.fm{display:grid;grid-template-columns:38px 1fr auto;gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fbfaf7}
+.fm b{display:block;font-size:15px}.fm span{font-size:13px;color:var(--muted)}
+.fm i{font-style:normal;width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font-weight:800;color:#fff;background:var(--ink)}
+.fm:nth-child(2) i{background:var(--blue)}.fm:nth-child(3) i{background:var(--saffron);color:var(--ink)}.fm:nth-child(4) i{background:var(--green)}.fm:nth-child(5) i{background:#6b4fa3}
+.tag{font-family:var(--mono);font-size:11.5px;color:var(--ink2);background:#efeae0;border-radius:6px;padding:2px 7px;white-space:nowrap}
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:46px 0 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.stat b{font-family:var(--serif);font-size:38px;line-height:1;display:block}.stat span{color:var(--muted);font-size:14px}
+/* sections */
+section{padding:72px 0}
+section.alt{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+h2{font-family:var(--serif);font-weight:600;font-size:clamp(30px,3.4vw,42px);line-height:1.12;letter-spacing:-.015em;margin:0 0 14px}
+.sub{color:var(--ink2);font-size:18px;max-width:46em;margin:0 0 34px}
+.k{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--saffron);margin-bottom:8px}
+/* problem / answer */
+.pa{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.pa .col{border-radius:16px;padding:24px;border:1px solid var(--line);background:var(--card)}
+.pa .col.no{background:#fbf3f2;border-color:#efd3d0}.pa .col.yes{background:#f0f8f3;border-color:#cfe7da}
+.pa h3{margin:0 0 10px;font-size:19px}.pa ul{margin:0;padding-left:20px}.pa li{margin:6px 0}
+/* audiences */
+.aud{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.aud div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.aud h3{font-size:17px;margin:0 0 6px}.aud p{margin:0;font-size:14.5px;color:var(--ink2)}
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;counter-reset:s}
+.step{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 16px;position:relative}
+.step::before{counter-increment:s;content:counter(s);position:absolute;top:-12px;left:16px;width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;font-weight:800;font-size:13px;display:grid;place-items:center}
+.step h3{font-size:16px;margin:8px 0 6px}.step p{font-size:14px;color:var(--ink2);margin:0 0 10px}
+/* features */
+.feat{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.f{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+.f h3{font-size:18px;margin:0 0 8px;display:flex;gap:10px;align-items:center}
+.f h3 .dot{width:10px;height:10px;border-radius:3px;background:var(--saffron);flex:none}
+.f p{margin:0 0 12px;color:var(--ink2);font-size:15px}.f .tags{display:flex;flex-wrap:wrap;gap:6px}
+/* gallery */
+.gal{display:grid;grid-template-columns:240px 1fr;gap:22px;align-items:start}
+.gal .tabs{display:grid;gap:6px}
+.gal button{all:unset;cursor:pointer;padding:12px 14px;border-radius:10px;border:1px solid transparent;font-weight:600;font-size:15px;color:var(--ink2)}
+.gal button[aria-selected=true]{background:var(--card);border-color:var(--line);color:var(--ink);box-shadow:0 6px 18px -12px rgba(11,31,58,.4)}
+.gal button small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+.shot{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;box-shadow:0 30px 70px -40px rgba(11,31,58,.5)}
+.shot img{border-radius:8px;border:1px solid var(--line)}
+.shot p{margin:10px 6px 4px;font-size:14px;color:var(--ink2)}
+/* architecture */
+.arch{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.arch svg{width:100%;height:auto}
+/* table */
+.tbl{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:14px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:11px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:#fbfaf7}
+tr:last-child td{border-bottom:0}
+.st{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.st.y{background:var(--green2);color:var(--green)}.st.p{background:var(--saffron2);color:#8a5410}.st.n{background:#eceff3;color:var(--muted)}
+/* build */
+.build{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+.panel h3{margin:0 0 10px;font-size:19px}.panel ul{padding-left:20px;margin:0}.panel li{margin:6px 0}
+.qs{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.qs .panel h3{display:flex;justify-content:space-between;align-items:center}
+/* faq */
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin:10px 0}
+summary{cursor:pointer;font-weight:650}details p{margin:10px 0 2px;color:var(--ink2)}
+.note{border-left:4px solid var(--saffron);background:#fff8ec;padding:14px 18px;border-radius:0 10px 10px 0;color:var(--ink2)}
+footer{background:var(--ink);color:#c8d4e3;padding:44px 0;font-size:15px}
+footer a{color:#fff}footer .wrap{display:flex;flex-wrap:wrap;gap:20px;justify-content:space-between}
+@media(max-width:980px){.hero .grid,.pa,.build,.gal{grid-template-columns:1fr}.aud{grid-template-columns:repeat(2,1fr)}.steps{grid-template-columns:repeat(2,1fr)}.feat,.qs{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.top nav{display:none}.gal .tabs{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+
+<div class="top"><div class="wrap">
+  <a class="logo" href="#"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="5" width="28" height="22" rx="6" fill="#0b1f3a"/><rect x="18" y="12" width="12" height="8" rx="3" fill="#e9962b"/><circle cx="23" cy="16" r="1.8" fill="#0b1f3a"/></svg>BTN Open Wallet</a>
+  <nav><a href="#why">Why</a><a href="#how">How it works</a><a href="#features">Features</a><a href="#standards">Standards</a><a href="#build">Build on it</a><a href="overview.html">Docs</a></nav>
+  <a class="btn sm p" href="{{REPO_URL}}">GitHub</a>
+</div></div>
+
+<header class="hero"><div class="wrap">
+  <div class="grid">
+    <div>
+      <span class="eyebrow">Open source · Apache-2.0 · Bharat Trade Net</span>
+      <h1>The open wallet for <em>verifiable trade credentials</em></h1>
+      <p class="lead">Exporters hold their IEC identity, signing authority, invoices and shipping bills as digital credentials. Banks and buyers check them in seconds, only with the exporter's consent. Every step is signed and recorded in the BTN registry, so the same invoice cannot be financed twice.</p>
+      <div class="ctas">
+        <a class="btn p" href="{{REPO_URL}}">Get the code</a>
+        <a class="btn s" href="https://render.com/deploy?repo={{REPO_URL}}">Deploy in one click</a>
+        <a class="btn" href="overview.html">Read the docs</a>
+      </div>
+    </div>
+    <div class="hero-card" aria-label="The journey in five steps">
+      <div class="flowmini">
+        <div class="fm"><i>1</i><div><b>DGFT, GSTN, Customs issue</b><span>IEC DIA, Invoice VC, Shipping Bill VC, DSA</span></div><span class="tag">OpenID4VCI</span></div>
+        <div class="fm"><i>2</i><div><b>The exporter's wallet holds them</b><span>Linked, versioned, status watched</span></div><span class="tag">W3C VC 2.0</span></div>
+        <div class="fm"><i>3</i><div><b>A bank asks; the exporter consents</b><span>Only chosen details, for a set time</span></div><span class="tag">OpenID4VP</span></div>
+        <div class="fm"><i>4</i><div><b>The bank verifies in seconds</b><span>Issuer, status, authority, same IEC</span></div><span class="tag">SD-JWT · X.509</span></div>
+        <div class="fm"><i>5</i><div><b>Signed events reach the registry</b><span>Consent, sharing, financing lock</span></div><span class="tag">BTN events</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="stats">
+    <div class="stat"><b>4</b><span>credential formats: SD-JWT, IETF SD-JWT VC, JWT, JSON-LD</span></div>
+    <div class="stat"><b>25+</b><span>open standards from W3C, IETF, OpenID, ToIP, DIF, UN/CEFACT</span></div>
+    <div class="stat"><b>44</b><span>signed BTN event types, references and fingerprints only</span></div>
+    <div class="stat"><b>45</b><span>automated tests on embedded and real PostgreSQL</span></div>
+  </div>
+</div></header>
+
+<section id="why" class="alt"><div class="wrap">
+  <div class="k">Why it exists</div>
+  <h2>Trade finance runs on documents nobody can check quickly</h2>
+  <p class="sub">An exporter who wants recourse financing against an invoice must prove who they are, that the person signing may sign, that the invoice is real and unchanged, and that no one else has financed it. Today that means PDFs, phone calls and trust.</p>
+  <div class="pa">
+    <div class="col no"><h3>Today</h3><ul>
+      <li>PDFs and scans that can be edited; checks take days</li>
+      <li>No proof that the signatory is authorised for this exporter</li>
+      <li>Credit notes and corrected invoices go unnoticed</li>
+      <li>The same invoice can be financed at two banks</li>
+      <li>Consent is a checkbox; nobody can show what was shared, with whom, for how long</li>
+      <li>Every portal builds its own silo</li>
+    </ul></div>
+    <div class="col yes"><h3>With BTN Open Wallet</h3><ul>
+      <li>Credentials signed by the source (DGFT, GSTN, Customs, banks), checked in seconds</li>
+      <li>A Document Signing Authorisation held only by the named person</li>
+      <li>Versions and notes are separate credentials; the original is never edited</li>
+      <li>A shared registry lock stops a second financier</li>
+      <li>Three kinds of signed, withdrawable consent, registered and checkable</li>
+      <li>Open protocols any app, bank or wallet can implement</li>
+    </ul></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="k">Who it is for</div>
+  <h2>One codebase, five kinds of user</h2>
+  <p class="sub">Use it as a hosted wallet, run the issuer and verifier kits to rehearse, or take the components into your own product.</p>
+  <div class="aud">
+    <div><h3>Exporters and MSMEs</h3><p>Hold credentials, share with consent, see who saw what, withdraw at any time.</p></div>
+    <div><h3>Banks, NBFCs, TReDS</h3><p>Ask for exactly what you need, verify in one call, lock the invoice, record decisions.</p></div>
+    <div><h3>Issuers</h3><p>DGFT, GSTN, CBIC, AD banks: issue in four formats, revoke, suspend, publish UNTP anchors.</p></div>
+    <div><h3>Wallet and app builders</h3><p>Reuse the open APIs, libraries and flows; interoperate with Inji, EU and UNTP systems.</p></div>
+    <div><h3>Registry operators</h3><p>Run the BTN Event and Consent Registry, the trust registry and a federation trust anchor.</p></div>
+  </div>
+</div></section>
+
+<section id="how" class="alt"><div class="wrap">
+  <div class="k">How it works</div>
+  <h2>Six steps, each an open standard</h2>
+  <p class="sub">The recourse invoice financing journey, from issuance to the financing decision.</p>
+  <div class="steps">
+    <div class="step"><h3>Issue</h3><p>The source system issues a credential into the exporter's wallet. PIN, sign-in, batch and deferred supported.</p><span class="tag">OpenID4VCI 1.0</span></div>
+    <div class="step"><h3>Hold</h3><p>The wallet verifies, links by IEC and invoice number, tracks versions and watches revocation.</p><span class="tag">Status lists</span></div>
+    <div class="step"><h3>Ask</h3><p>The bank sends a signed request: who it is, why, which credentials and details, what consent.</p><span class="tag">DCQL</span></div>
+    <div class="step"><h3>Consent</h3><p>The exporter picks details and terms; the authorised signer signs. A consent receipt is created.</p><span class="tag">BTN-CDM</span></div>
+    <div class="step"><h3>Verify</h3><p>Signatures, trust, status, key binding, same IEC, signer authority, notes, duplicates.</p><span class="tag">OpenID4VP 1.0</span></div>
+    <div class="step"><h3>Record</h3><p>Signed events to the BTN registry: consent, sharing, financing lock, decisions.</p><span class="tag">BTNTradeEvent</span></div>
+  </div>
+</div></section>
+
+<section id="features"><div class="wrap">
+  <div class="k">What it does</div>
+  <h2>Everything a trade wallet needs, built and tested</h2>
+  <p class="sub">Not a demo screen: each item below runs end to end in the automated tests.</p>
+  <div class="feat">
+    <div class="f"><h3><span class="dot"></span>Four credential formats</h3><p>W3C VC as SD-JWT, IETF SD-JWT VC with X.509 (EU/HAIP), JWT VC, and JSON-LD with Data Integrity (Inji, UNTP, TradeTrust).</p><div class="tags"><span class="tag">vc+sd-jwt</span><span class="tag">dc+sd-jwt</span><span class="tag">jwt_vc_json</span><span class="tag">ldp_vc</span></div></div>
+    <div class="f"><h3><span class="dot"></span>Full OpenID4VCI 1.0</h3><p>Offer codes with PIN, sign-in flow with PAR and PKCE, DPoP-bound tokens, wallet attestation, nonce endpoint, batch, deferred and notifications.</p><div class="tags"><span class="tag">RFC 9126</span><span class="tag">RFC 9449</span><span class="tag">RFC 7636</span></div></div>
+    <div class="f"><h3><span class="dot"></span>Full OpenID4VP 1.0</h3><p>DCQL across formats, DID or X.509 verifier identity, encrypted answers, a signed financing application, Presentation Exchange for older verifiers, SIOPv2 sign-in.</p><div class="tags"><span class="tag">direct_post.jwt</span><span class="tag">transaction_data</span></div></div>
+    <div class="f"><h3><span class="dot"></span>Consent you can prove</h3><p>Just once, for a set period, or a standing permission with a limit on uses. Purpose code, retention, onward sharing, cross-border. Signed receipt, registry status, withdraw any time.</p><div class="tags"><span class="tag">ISO/IEC TS 27560</span><span class="tag">DPDP Act</span></div></div>
+    <div class="f"><h3><span class="dot"></span>Proofs on your terms</h3><p>Create a proof yourself: tick only the details to show, pick the recipient, the period and the view limit; share a link or QR anyone can check.</p><div class="tags"><span class="tag">selective disclosure</span></div></div>
+    <div class="f"><h3><span class="dot"></span>Authority, not just identity</h3><p>A Document Signing Authorisation is bound to one named person. Consent and authority are checked separately on every share.</p><div class="tags"><span class="tag">DSA</span><span class="tag">sub-DIDs</span></div></div>
+    <div class="f"><h3><span class="dot"></span>BTN events and registry</h3><p>Every step becomes a signed, hash-chained event. A reference registry returns signed receipts and holds the consent and document state.</p><div class="tags"><span class="tag">44 event types</span></div></div>
+    <div class="f"><h3><span class="dot"></span>No double financing</h3><p>A financier locks the invoice fingerprint in the registry before financing. A second financier is told it is locked or financed.</p><div class="tags"><span class="tag">HVL-style lock</span></div></div>
+    <div class="f"><h3><span class="dot"></span>Trust you can query</h3><p>BTN trust registry, ToIP TRQP v2.0, OpenID Federation with trust marks, DID Configuration and X.509 chains, all from one source.</p><div class="tags"><span class="tag">TRQP</span><span class="tag">OpenID Federation</span></div></div>
+    <div class="f"><h3><span class="dot"></span>UN Transparency Protocol</h3><p>DGFT's identity anchor links IEC to DID; Customs publishes a shipment traceability event; an identity resolver finds both.</p><div class="tags"><span class="tag">UNTP DIA</span><span class="tag">DTE</span><span class="tag">ISO/IEC 18975</span></div></div>
+    <div class="f"><h3><span class="dot"></span>Wallet to wallet</h3><p>Ask another entity's wallet for proof, with their consent. Move a credential to a new wallet through issuer re-issue; the old copy is revoked.</p><div class="tags"><span class="tag">peer OpenID4VP</span></div></div>
+    <div class="f"><h3><span class="dot"></span>Speaks the EU business-wallet language</h3><p>Aligned with the WE BUILD EU pilot: its credential types (EBWOID, eInvoice attestation, payment terms, VAT, IBAN …), eInvoice integrity rules, a directory to find a business by IEC or GSTIN, mutual identification before sharing, owner rules for automatic exchanges, and documents sent with signed delivery evidence.</p><div class="tags"><span class="tag">WE BUILD</span><span class="tag">ETSI TS 119 602</span><span class="tag">AuthZEN</span></div></div>
+    <div class="f"><h3><span class="dot"></span>Ready for quantum-safe</h3><p>Optional hybrid proof set: Ed25519 plus ML-DSA-44 (FIPS 204) on JSON-LD credentials, as BTN's architecture plans.</p><div class="tags"><span class="tag">ML-DSA-44</span><span class="tag">experimental</span></div></div>
+  </div>
+</div></section>
+
+<section class="alt"><div class="wrap">
+  <div class="k">See it</div>
+  <h2>Screens from the running app</h2>
+  <p class="sub">Captured from a real run with the built-in test issuers and test bank.</p>
+  <div class="gal">
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-img="request">Request from a bank<small>X.509 identity, encrypted, signed application</small></button>
+      <button role="tab" aria-selected="false" data-img="consent">Choosing consent<small>Once, period, standing permission</small></button>
+      <button role="tab" aria-selected="false" data-img="receipt">Consent receipt<small>Terms, registry status, events</small></button>
+      <button role="tab" aria-selected="false" data-img="proof">Public proof check<small>Anyone can verify a shared link</small></button>
+      <button role="tab" aria-selected="false" data-img="credentials">Credentials<small>Formats, versions, status</small></button>
+      <button role="tab" aria-selected="false" data-img="receive">Receiving<small>Format, copies, PIN, sign-in</small></button>
+      <button role="tab" aria-selected="false" data-img="events">BTN events<small>Signed, chained, receipted</small></button>
+      <button role="tab" aria-selected="false" data-img="registry">BTN registry<small>Is this invoice financed?</small></button>
+      <button role="tab" aria-selected="false" data-img="verifier">Bank console<small>Every check, every protocol detail</small></button>
+      <button role="tab" aria-selected="false" data-img="protocols">Open protocols<small>Live federation and domain checks</small></button>
+    </div>
+    <div class="shot"><img id="shot" src="assets/request.jpg" alt="A bank request in the wallet"><p id="cap">The wallet shows who is asking (checked by X.509 certificate), what they want, which formats they accept, and the financing application the signer is about to sign.</p></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="k">Architecture</div>
+  <h2>Open components, one trust fabric</h2>
+  <p class="sub">The wallet never issues or edits a credential. Issuers sign, verifiers check, the registry records references only.</p>
+  <div class="arch">
+    <svg viewBox="0 0 1100 470" role="img" aria-label="Architecture: issuers, wallet, verifiers, trust services and the BTN registry">
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#26405f"/></marker></defs>
+      <style>.bx{fill:#fff;stroke:#c9d3de;stroke-width:1.5}.hd{font:700 17px system-ui;fill:#0b1f3a}.tx{font:14px system-ui;fill:#26405f}.lb{font:600 12.5px ui-monospace,monospace;fill:#8a5410}.ln{stroke:#26405f;stroke-width:1.6;fill:none}</style>
+      <rect x="20" y="40" width="260" height="250" rx="16" class="bx"/><text x="40" y="74" class="hd">Issuers</text>
+      <text x="40" y="104" class="tx">DGFT: IEC DIA, UNTP anchor</text><text x="40" y="130" class="tx">Signing authority: DSA</text><text x="40" y="156" class="tx">GSTN: invoice, credit/debit note</text><text x="40" y="182" class="tx">CBIC/ICEGATE: shipping bill</text><text x="40" y="208" class="tx">AD bank: payment (IRM)</text>
+      <text x="40" y="246" class="tx">Status lists · X.509 · did:web</text>
+      <rect x="420" y="40" width="260" height="250" rx="16" fill="#0b1f3a"/><text x="440" y="74" style="font:700 17px system-ui;fill:#fff">BTN Open Wallet</text>
+      <text x="440" y="104" style="font:14px system-ui;fill:#c8d4e3">Holds and links credentials</text><text x="440" y="130" style="font:14px system-ui;fill:#c8d4e3">Consent and authority</text><text x="440" y="156" style="font:14px system-ui;fill:#c8d4e3">Proofs, inbox, wallet-to-wallet</text><text x="440" y="182" style="font:14px system-ui;fill:#c8d4e3">Team roles, sub-DIDs</text><text x="440" y="208" style="font:14px system-ui;fill:#c8d4e3">Audit trail, BTN outbox</text>
+      <text x="440" y="246" style="font:14px system-ui;fill:#e9962b">Wallet provider attestation</text>
+      <rect x="820" y="40" width="260" height="250" rx="16" class="bx"/><text x="840" y="74" class="hd">Verifiers</text>
+      <text x="840" y="104" class="tx">Banks, NBFCs, TReDS</text><text x="840" y="130" class="tx">Buyers, insurers, apps</text><text x="840" y="156" class="tx">Other wallets</text><text x="840" y="182" class="tx">Cross-checks, decisions</text><text x="840" y="208" class="tx">Consent status checks</text>
+      <text x="840" y="246" class="tx">DID or X.509 identity</text>
+      <path d="M280 120 H420" class="ln" marker-end="url(#ar)"/><text x="292" y="110" class="lb">OpenID4VCI</text>
+      <path d="M680 120 H820" class="ln" marker-end="url(#ar)" marker-start="url(#ar)"/><text x="694" y="110" class="lb">OpenID4VP</text>
+      <path d="M680 200 H820" class="ln" marker-end="url(#ar)"/><text x="690" y="190" class="lb">consent receipt</text>
+      <rect x="20" y="350" width="500" height="100" rx="16" class="bx"/><text x="40" y="382" class="hd">Trust services</text>
+      <text x="40" y="410" class="tx">Trust registry · TRQP v2.0 · OpenID Federation · DID Configuration</text><text x="40" y="434" class="tx">X.509 roots · UNTP identity resolver</text>
+      <rect x="580" y="350" width="500" height="100" rx="16" fill="#fbe9cf" stroke="#e9962b" stroke-width="1.5"/><text x="600" y="382" class="hd">BTN Event and Consent Registry</text>
+      <text x="600" y="410" class="tx">Signed BTNTradeEvents, hash chain, receipts</text><text x="600" y="434" class="tx">Consent status · invoice financing lock</text>
+      <path d="M150 290 V350" class="ln" marker-end="url(#ar)" marker-start="url(#ar)"/><path d="M950 290 V350" class="ln" marker-end="url(#ar)"/><path d="M550 290 V320 H830 V350" class="ln" marker-end="url(#ar)"/><path d="M950 290 V320 H500 V350" class="ln" style="stroke-dasharray:5 5" marker-end="url(#ar)"/>
+      <text x="840" y="315" class="lb">signed events</text><text x="560" y="340" class="lb">trust queries</text>
+    </svg>
+  </div>
+</div></section>
+
+<section id="standards" class="alt"><div class="wrap">
+  <div class="k">Open standards</div>
+  <h2>Nothing proprietary</h2>
+  <p class="sub">Every exchange uses a published standard. Where BTN needs something new (consent receipts, trade events, moving a credential), the format is published in the docs so anyone can implement it.</p>
+  <div class="tbl"><table>
+    <tr><th>Area</th><th>Standards</th><th>Status here</th></tr>
+    <tr><td>Credentials</td><td>W3C VC Data Model 2.0 · SD-JWT (RFC 9901) · IETF SD-JWT VC · ISO 18013-5 mdoc · VC-JOSE-COSE · VC Data Integrity (eddsa-jcs-2022, eddsa-rdfc-2022, Ed25519Signature2020, ecdsa-jcs-2019) · JSON Schema</td><td><span class="st y">built</span></td></tr>
+    <tr><td>Issuance</td><td>OpenID4VCI 1.0 · OAuth 2.0 PAR, PKCE, DPoP, AS metadata · OAuth Client Attestation</td><td><span class="st y">built</span></td></tr>
+    <tr><td>Presentation</td><td>OpenID4VP 1.0 · DCQL · DID, X.509 and OpenID Federation verifiers · DIF Presentation Exchange 2.0 · SIOPv2</td><td><span class="st y">built</span></td></tr>
+    <tr><td>Web apps</td><td>W3C VC API · web SDK (Digital Credentials API, wallet links, QR) · wallet metadata</td><td><span class="st y">built</span></td></tr>
+    <tr><td>Browser wallets</td><td>W3C Digital Credentials API</td><td><span class="st p">verifier side</span></td></tr>
+    <tr><td>Status</td><td>W3C Bitstring Status List · IETF Token Status List</td><td><span class="st y">built</span></td></tr>
+    <tr><td>Identifiers and keys</td><td>did:web · did:key · did:jwk · Ed25519 · P-256 · JWS/JWE/JWK · X.509</td><td><span class="st y">built</span></td></tr>
+    <tr><td>Quantum safety</td><td>ML-DSA (FIPS 204) · SLH-DSA (FIPS 205) · X-Wing / ML-KEM-768 (FIPS 203) · X25519MLKEM768 TLS · CycloneDX CBOM</td><td><span class="st y">hybrid, built</span></td></tr>
+    <tr><td>Attack defences</td><td>WebAuthn passkeys · step-up · prompt-injection and look-alike checks · scoped app / AI-agent tokens</td><td><span class="st y">built</span></td></tr>
+    <tr><td>Trust</td><td>ToIP TRQP v2.0 · OpenID Federation 1.0 · DIF DID Configuration</td><td><span class="st y">built</span></td></tr>
+    <tr><td>Trade</td><td>UN Transparency Protocol: identity anchor, traceability event, identity resolver (RFC 9264 linkset)</td><td><span class="st y">built</span></td></tr>
+    <tr><td>EU wallets</td><td>HAIP 1.0 profile</td><td><span class="st p">built incl. mdoc; key attestation and EU trust lists to do</span></td></tr>
+    <tr><td>India Stack</td><td>MOSIP Inji, Sunbird RC (Ed25519Signature2020, RDF canonicalisation)</td><td><span class="st y">built, cross-checked</span></td></tr>
+    <tr><td>Not yet</td><td>BBS (unlinkable proofs) · Bluetooth/offline · hardware key attestation · DIDComm · KERI / did:webvh</td><td><span class="st n">planned, reasons in docs</span></td></tr>
+  </table></div>
+  <p style="margin-top:16px"><a href="protocols.html">Full protocol matrix with code locations and the HAIP checklist →</a> · <a href="interoperability.html">Who it works with and how to connect →</a> · <a href="security-architecture.html">Security and quantum safety →</a> · <a href="plugins.html">Plugins for web apps →</a> · <a href="webuild-alignment.html">WE BUILD alignment →</a></p>
+</div></section>
+
+<section id="build"><div class="wrap">
+  <div class="k">Build on it</div>
+  <h2>Start in two minutes, extend in an afternoon</h2>
+  <p class="sub">Node.js 22, PostgreSQL (or an embedded database for trying it out), no front-end build step. Everything is in one repository.</p>
+  <div class="qs">
+    <div class="panel"><h3>Try it locally <span class="tag">npm</span></h3>
+<pre>git clone {{REPO_URL}}
+cd btn-open-wallet
+npm install
+<span class="c"># embedded database, demo data, test kits</span>
+SEED_DEMO=true npm start
+<span class="c"># open http://localhost:3000</span></pre></div>
+    <div class="panel"><h3>Run in Docker <span class="tag">docker</span></h3>
+<pre>docker build -t btn-open-wallet .
+docker run -p 3000:3000 \
+  -e PUBLIC_URL=http://localhost:3000 \
+  -e MASTER_KEY=$(openssl rand -hex 32) \
+  -e SEED_DEMO=true btn-open-wallet</pre></div>
+    <div class="panel"><h3>Deploy <span class="tag">render.yaml</span></h3>
+<p>One-click blueprint with PostgreSQL and HTTPS. Set <code>PUBLIC_URL</code> to your domain so DIDs resolve.</p>
+<a class="btn s sm" href="https://render.com/deploy?repo={{REPO_URL}}">Deploy to Render</a>
+<p style="font-size:14px;color:var(--muted)">Any host with Node 22 and PostgreSQL works. See <a href="deployment.html">Deployment</a>.</p></div>
+  </div>
+  <div class="build" style="margin-top:20px">
+    <div class="panel"><h3>Use the parts you need</h3><ul>
+      <li><b>As a wallet</b>: host it for exporters, or white-label the screens.</li>
+      <li><b>As a verifier</b>: call OpenID4VP from your bank system; the verifier kit shows every check.</li>
+      <li><b>As an issuer</b>: the issuer kit is a working OpenID4VCI issuer in four formats.</li>
+      <li><b>As a library</b>: <code>src/lib</code> has dependency-light JOSE, SD-JWT, Data Integrity, DCQL, X.509 and status lists.</li>
+      <li><b>As a registry</b>: the BTN Event and Consent Registry API is documented and replaceable.</li>
+    </ul></div>
+    <div class="panel"><h3>Call it from your system</h3>
+<pre><span class="c"># a bank asks a wallet for the four credentials</span>
+POST /api/verifier/verifiers/{id}/requests
+{ "formats": ["dc+sd-jwt","vc+sd-jwt","ldp_vc"],
+  "clientIdPrefix": "x509_san_dns",
+  "responseMode": "direct_post.jwt",
+  "transactionData": true }
+
+<span class="c"># is this invoice already financed?</span>
+GET /btn-registry/documents/{invoice-key}
+
+<span class="c"># may this issuer issue invoices? (TRQP)</span>
+POST /trqp/authorization
+{ "entity_id": "did:web:…:issuers:gstn",
+  "action": "issue", "resource": "InvoiceCredential" }</pre></div>
+  </div>
+  <div class="build" style="margin-top:20px">
+    <div class="panel"><h3>Repository map</h3><ul>
+      <li><code>src/lib</code>: JOSE, SD-JWT, formats, DCQL, X.509, DIDs, status lists</li>
+      <li><code>src/services</code>: wallet, issuer, verifier, consent, proofs, events, registry, trust, UNTP</li>
+      <li><code>src/routes</code>: public protocol endpoints and the JSON API</li>
+      <li><code>public/</code>: the web app (no build step, strict CSP)</li>
+      <li><code>migrations/</code>: PostgreSQL schema</li>
+      <li><code>test/</code>: end-to-end and unit tests</li>
+      <li><code>docs/</code>: this documentation; <code>site/</code>: this page</li>
+    </ul></div>
+    <div class="panel"><h3>Documentation</h3><ul>
+      <li><a href="overview.html">Overview</a> and <a href="flows.html">flows</a> with diagrams</li>
+      <li><a href="protocols.html">Open protocols</a>: every standard and the HAIP checklist</li>
+      <li><a href="consent-and-sharing.html">Consent and sharing</a>: types, receipts, standing permission</li>
+      <li><a href="btn-events.html">BTN events and registry</a>: 44 event types, financing lock</li>
+      <li><a href="wallet-to-wallet.html">Wallet to wallet</a> · <a href="eu-interoperability.html">EU wallets</a></li>
+      <li><a href="developer-guide.html">Developer guide</a> · <a href="api.html">API</a> · <a href="architecture.html">Architecture</a></li>
+    </ul></div>
+  </div>
+</div></section>
+
+<section class="alt"><div class="wrap">
+  <div class="k">Honest status</div>
+  <h2>What this is, and what it is not yet</h2>
+  <div class="note">A complete, tested <b>reference implementation and pilot platform</b> for BTN's open wallet architecture. Before live use with real exporters: replace the test certificate authority and test issuers with real ones, put keys in an HSM, run the OpenID Foundation conformance suite, and complete a security review and DPDP legal review.</div>
+  <details><summary>Who holds the keys?</summary><p>In this web wallet, keys are kept encrypted on the server (AES-256-GCM under a master key). The key store is one replaceable file, so an HSM, a cloud KMS or keys on the exporter's own device can be plugged in.</p></details>
+  <details><summary>Does the BTN registry see invoice details?</summary><p>No. Events carry credential ids, consent ids and fingerprints of document identifiers. Amounts appear only as bands. A production registry should use a keyed fingerprint and restrict who can query.</p></details>
+  <details><summary>Is it safe against quantum computers and AI agents?</summary><p>Consent receipts, events and the registry carry post-quantum signatures (ML-DSA, SLH-DSA) next to the classical ones; every credential gets a post-quantum anchor at its issuer; answers to BTN verifiers are encrypted with ML-KEM; TLS offers the hybrid post-quantum key exchange. Against AI-agent attacks: text from banks is cleaned and flagged, look-alikes are spotted, apps and agents can prepare but never share alone, and risky actions need a passkey. Details: Security page.</p></details>
+  <details><summary>Does it work with EU and Inji wallets?</summary><p>Yes, at the protocol level: ISO mdoc and IETF SD-JWT VC with X.509, HAIP-style issuance and encrypted presentation, EU link schemes, and JSON-LD credentials with the Ed25519Signature2020 proofs used by Inji and Sunbird RC. Formats are cross-checked against independent libraries. Still to do: hardware key attestation (needs a phone app), EU trust lists, and certification runs on a public deployment. Details: Interoperability page.</p></details>
+  <details><summary>Can I change the credential types?</summary><p>Yes. Types are data: a JSON Schema, which claims can be hidden, link keys, and who holds it. Add them in the admin screens or the API.</p></details>
+  <details><summary>Licence?</summary><p>Apache-2.0. Use it, change it, ship it. Contributions welcome under the contributing guide.</p></details>
+</div></section>
+
+<footer><div class="wrap">
+  <div><b style="color:#fff">BTN Open Wallet</b><br>Open wallet for verifiable trade credentials · Bharat Trade Net</div>
+  <div><a href="{{REPO_URL}}">Source code</a> · <a href="overview.html">Docs</a> · <a href="{{REPO_URL}}/blob/main/CONTRIBUTING.md">Contributing</a> · <a href="{{REPO_URL}}/blob/main/SECURITY.md">Security</a> · Apache-2.0</div>
+</div></footer>
+
+<script>
+const caps = {
+  request: 'The wallet shows who is asking (checked by X.509 certificate), what they want, which formats they accept, and the financing application the signer is about to sign.',
+  consent: 'The exporter chooses the kind of consent, its end date, how many automatic answers, how long the bank may keep the data, and whether it may pass it on or store it abroad.',
+  receipt: 'Every consent has a signed receipt, its status in the BTN Consent Registry, each automatic answer, and the events sent to the registry.',
+  proof: 'A proof the exporter created: anyone with the link sees only the ticked details and the result of every check, without an account.',
+  credentials: 'Credentials in different formats side by side, with version and status.',
+  receive: 'Collect a credential: choose the format, the number of unlinkable copies, enter the issuer\'s PIN, or sign in at the issuer.',
+  events: 'Every action is a signed, hash-chained BTN event with a registry receipt. Events carry references only.',
+  registry: 'The reference BTN registry: chain status, active consents, and a lookup that tells a bank whether an invoice is already financed.',
+  verifier: 'The bank console: the protocol used, each credential check, cross-checks, consent terms and the financing decision.',
+  protocols: 'Live OpenID Federation chains, trust marks and linked-domain checks for every issuer and bank, plus a TRQP query form.',
+};
+document.querySelectorAll('.gal button').forEach((b) => b.addEventListener('click', () => {
+  document.querySelectorAll('.gal button').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
+  const img = document.getElementById('shot');
+  img.src = `assets/${b.dataset.img}.jpg`; img.alt = b.textContent.trim();
+  document.getElementById('cap').textContent = caps[b.dataset.img];
+}));
+</script>
+</body>
+</html>

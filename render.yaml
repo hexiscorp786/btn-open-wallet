@@ -1,0 +1,41 @@
+# Render "Blueprint": creates the web service and its PostgreSQL database in one go.
+# New > Blueprint > pick this repository > fill in ADMIN_EMAIL > Apply.
+services:
+  - type: web
+    name: btn-open-wallet
+    runtime: node
+    plan: 0.5c-512mb          # always-on. "free" also works for a trial but sleeps when idle, which pauses status checks.
+    buildCommand: npm ci --omit=dev
+    startCommand: node src/server.js
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: btn-open-wallet-db
+          property: connectionString
+      - key: MASTER_KEY            # generated once by Render. BACK THIS UP (Environment tab) - it protects all keys and credentials.
+        generateValue: true
+      - key: ADMIN_EMAIL           # you type this when creating the Blueprint
+        sync: false
+      - key: ADMIN_PASSWORD        # generated; read it in the Environment tab, then change it after first sign-in
+        generateValue: true
+      - key: DEMO_PASSWORD         # password for the demo accounts (rehearsal mode)
+        generateValue: true
+      # ---- Rehearsal (pilot sandbox) settings. See README "Going from rehearsal to real use" before changing. ----
+      - key: SEED_DEMO
+        value: "true"
+      - key: ALLOW_SIGNUP
+        value: "true"
+      - key: ENABLE_ISSUER_KIT
+        value: "true"
+      - key: ENABLE_VERIFIER_KIT
+        value: "true"
+
+databases:
+  - name: btn-open-wallet-db
+    plan: free                  # Render's free database expires after 30 days. For anything you keep, use a paid plan such as 0.1c-256mb.
+    postgresMajorVersion: "16"

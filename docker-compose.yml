@@ -1,0 +1,32 @@
+# Run everything with:  docker compose up --build   then open http://localhost:3000
+# This is a local rehearsal setup: test kits and demo data are on.
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: wallet
+      POSTGRES_PASSWORD: wallet
+      POSTGRES_DB: wallet
+    volumes: [dbdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U wallet"]
+      interval: 5s
+      retries: 10
+  app:
+    build: .
+    depends_on:
+      db: { condition: service_healthy }
+    ports: ["3000:3000"]
+    environment:
+      NODE_ENV: development
+      PORT: "3000"
+      PUBLIC_URL: http://localhost:3000
+      DATABASE_URL: postgres://wallet:wallet@db:5432/wallet
+      MASTER_KEY: change-this-to-a-long-random-value-before-real-use
+      ADMIN_EMAIL: admin@example.com
+      ADMIN_PASSWORD: ChangeMe12345
+      DEMO_PASSWORD: DemoPass#2026
+      SEED_DEMO: "true"
+      ALLOW_SIGNUP: "true"
+volumes:
+  dbdata:
