@@ -108,7 +108,7 @@ footer a{color:#fff}footer .wrap{display:flex;flex-wrap:wrap;gap:20px;justify-co
 
 <div class="top"><div class="wrap">
   <a class="logo" href="#"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="5" width="28" height="22" rx="6" fill="#0b1f3a"/><rect x="18" y="12" width="12" height="8" rx="3" fill="#e9962b"/><circle cx="23" cy="16" r="1.8" fill="#0b1f3a"/></svg>BTN Open Wallet</a>
-  <nav><a href="#why">Why</a><a href="#how">How it works</a><a href="#features">Features</a><a href="#standards">Standards</a><a href="#build">Build on it</a><a href="overview.html">Docs</a></nav>
+  <nav><a href="#why">Why</a><a href="#how">How it works</a><a href="#features">Features</a><a href="#standards">Standards</a><a href="#pq">Quantum</a><a href="#build">Build on it</a><a href="overview.html">Docs</a></nav>
   <a class="btn sm p" href="{{REPO_URL}}">GitHub</a>
 </div></div>
 
@@ -135,10 +135,10 @@ footer a{color:#fff}footer .wrap{display:flex;flex-wrap:wrap;gap:20px;justify-co
     </div>
   </div>
   <div class="stats">
-    <div class="stat"><b>4</b><span>credential formats: SD-JWT, IETF SD-JWT VC, JWT, JSON-LD</span></div>
+    <div class="stat"><b>5</b><span>credential formats: SD-JWT, IETF SD-JWT VC, mdoc, JWT, JSON-LD</span></div>
     <div class="stat"><b>25+</b><span>open standards from W3C, IETF, OpenID, ToIP, DIF, UN/CEFACT</span></div>
     <div class="stat"><b>44</b><span>signed BTN event types, references and fingerprints only</span></div>
-    <div class="stat"><b>45</b><span>automated tests on embedded and real PostgreSQL</span></div>
+    <div class="stat"><b>71</b><span>automated tests on embedded and real PostgreSQL</span></div>
   </div>
 </div></header>
 
@@ -210,7 +210,7 @@ footer a{color:#fff}footer .wrap{display:flex;flex-wrap:wrap;gap:20px;justify-co
     <div class="f"><h3><span class="dot"></span>UN Transparency Protocol</h3><p>DGFT's identity anchor links IEC to DID; Customs publishes a shipment traceability event; an identity resolver finds both.</p><div class="tags"><span class="tag">UNTP DIA</span><span class="tag">DTE</span><span class="tag">ISO/IEC 18975</span></div></div>
     <div class="f"><h3><span class="dot"></span>Wallet to wallet</h3><p>Ask another entity's wallet for proof, with their consent. Move a credential to a new wallet through issuer re-issue; the old copy is revoked.</p><div class="tags"><span class="tag">peer OpenID4VP</span></div></div>
     <div class="f"><h3><span class="dot"></span>Speaks the EU business-wallet language</h3><p>Aligned with the WE BUILD EU pilot: its credential types (EBWOID, eInvoice attestation, payment terms, VAT, IBAN …), eInvoice integrity rules, a directory to find a business by IEC or GSTIN, mutual identification before sharing, owner rules for automatic exchanges, and documents sent with signed delivery evidence.</p><div class="tags"><span class="tag">WE BUILD</span><span class="tag">ETSI TS 119 602</span><span class="tag">AuthZEN</span></div></div>
-    <div class="f"><h3><span class="dot"></span>Ready for quantum-safe</h3><p>Optional hybrid proof set: Ed25519 plus ML-DSA-44 (FIPS 204) on JSON-LD credentials, as BTN's architecture plans.</p><div class="tags"><span class="tag">ML-DSA-44</span><span class="tag">experimental</span></div></div>
+    <div class="f"><h3><span class="dot"></span>Quantum-safe, by national guidance</h3><p>ML-DSA, all 12 SLH-DSA sets and ML-KEM 512/768/1024 with hybrid X25519, P-256 and P-384. One setting, <code>PQ_PROFILE</code>, matches NIST, NSA CNSA 2.0, EU, Germany, France, UK, Canada, Australia, India and Japan. A live report shows what is covered and what is not.</p><div class="tags"><span class="tag">FIPS 203</span><span class="tag">FIPS 204</span><span class="tag">FIPS 205</span><span class="tag">CBOM</span></div></div>
   </div>
 </div></section>
 
@@ -278,7 +278,7 @@ footer a{color:#fff}footer .wrap{display:flex;flex-wrap:wrap;gap:20px;justify-co
     <tr><td>Browser wallets</td><td>W3C Digital Credentials API</td><td><span class="st p">verifier side</span></td></tr>
     <tr><td>Status</td><td>W3C Bitstring Status List · IETF Token Status List</td><td><span class="st y">built</span></td></tr>
     <tr><td>Identifiers and keys</td><td>did:web · did:key · did:jwk · Ed25519 · P-256 · JWS/JWE/JWK · X.509</td><td><span class="st y">built</span></td></tr>
-    <tr><td>Quantum safety</td><td>ML-DSA (FIPS 204) · SLH-DSA, 12 sets (FIPS 205) · ML-KEM 512/768/1024 hybrids (FIPS 203) · hybrid ML-KEM TLS · CycloneDX CBOM · profiles for NIST, NSA CNSA 2.0, EU, Germany, France, UK, Canada, Australia, India</td><td><span class="st y">hybrid, built</span></td></tr>
+    <tr><td>Quantum safety</td><td>ML-DSA (FIPS 204) · SLH-DSA, 12 sets (FIPS 205) · ML-KEM 512/768/1024 hybrids (FIPS 203) · hybrid ML-KEM TLS · CycloneDX CBOM · national profiles (see below)</td><td><span class="st y">built; some gaps listed</span></td></tr>
     <tr><td>Attack defences</td><td>WebAuthn passkeys · step-up · prompt-injection and look-alike checks · scoped app / AI-agent tokens</td><td><span class="st y">built</span></td></tr>
     <tr><td>Trust</td><td>ToIP TRQP v2.0 · OpenID Federation 1.0 · DIF DID Configuration</td><td><span class="st y">built</span></td></tr>
     <tr><td>Trade</td><td>UN Transparency Protocol: identity anchor, traceability event, identity resolver (RFC 9264 linkset)</td><td><span class="st y">built</span></td></tr>
@@ -286,7 +286,29 @@ footer a{color:#fff}footer .wrap{display:flex;flex-wrap:wrap;gap:20px;justify-co
     <tr><td>India Stack</td><td>MOSIP Inji, Sunbird RC (Ed25519Signature2020, RDF canonicalisation)</td><td><span class="st y">built, cross-checked</span></td></tr>
     <tr><td>Not yet</td><td>BBS (unlinkable proofs) · Bluetooth/offline · hardware key attestation · DIDComm · KERI / did:webvh</td><td><span class="st n">planned, reasons in docs</span></td></tr>
   </table></div>
-  <p style="margin-top:16px"><a href="protocols.html">Full protocol matrix with code locations and the HAIP checklist →</a> · <a href="interoperability.html">Who it works with and how to connect →</a> · <a href="security-architecture.html">Security and quantum safety →</a> · <a href="plugins.html">Plugins for web apps →</a> · <a href="webuild-alignment.html">WE BUILD alignment →</a></p>
+  <p style="margin-top:16px"><a href="protocols.html">Full protocol matrix with code locations and the HAIP checklist →</a> · <a href="interoperability.html">Who it works with and how to connect →</a> · <a href="pq-standards.html">Post-quantum standards by country →</a> · <a href="security-architecture.html">Security and quantum safety →</a> · <a href="plugins.html">Plugins for web apps →</a> · <a href="webuild-alignment.html">WE BUILD alignment →</a></p>
+</div></section>
+
+<section id="pq"><div class="wrap">
+  <div class="k">Quantum safety</div>
+  <h2>Post-quantum standards, country by country</h2>
+  <p class="sub">Pick a profile with one setting. <code>balanced</code> (default) uses ML-DSA-65 and a hybrid X-Wing key exchange. <code>high</code> uses ML-DSA-87, ML-KEM-1024 with P-384 and AES-256, for the strictest bodies. The app has a live report; the table below is the December 2026 position, gaps included.</p>
+  <div class="tbl"><table>
+    <tr><th>Body</th><th>Key dates</th><th>Status here</th><th>What is missing</th></tr>
+    <tr><td>US NIST (FIPS 203, 204, 205; IR 8547)</td><td>RSA/ECC deprecated 2030, disallowed 2035</td><td><span class="st y">covered</span></td><td>LMS / XMSS (stateful, firmware only)</td></tr>
+    <tr><td>US NSA CNSA 2.0</td><td>2027 · 2030 · 2033 · 2035</td><td><span class="st p">partial</span></td><td>SHA-256 in the registry chain (wants SHA-384/512); no LMS / XMSS</td></tr>
+    <tr><td>EU NIS Cooperation Group roadmap</td><td>2026 · 2030 · 2035</td><td><span class="st y">covered</span></td><td>—</td></tr>
+    <tr><td>Germany BSI TR-02102-1</td><td>Hybrid required</td><td><span class="st y">covered</span></td><td>FrodoKEM; needs OpenSSL 3.5+ for hybrid TLS</td></tr>
+    <tr><td>France ANSSI</td><td>Hybrid required; certification from 2027</td><td><span class="st y">covered</span></td><td>FrodoKEM</td></tr>
+    <tr><td>UK NCSC</td><td>2028 · 2031 · 2035</td><td><span class="st y">covered</span></td><td>—</td></tr>
+    <tr><td>Canada CCCS</td><td>2031 · 2035</td><td><span class="st y">covered</span></td><td>—</td></tr>
+    <tr><td>Australia ASD</td><td>Stop RSA/ECC by 2030</td><td><span class="st y">covered with <code>high</code></span></td><td>—</td></tr>
+    <tr><td>India DST task force (2026)</td><td>CII 2027–2029, others 2033</td><td><span class="st y">covered</span></td><td>CERT-In CBOM field check not done</td></tr>
+    <tr><td>Japan</td><td>2035 (reported)</td><td><span class="st y">covered</span></td><td>Confirm with current guidance</td></tr>
+    <tr><td>South Korea KpqC</td><td>National algorithms</td><td><span class="st n">gap</span></td><td>HAETAE, AIMer, SMAUG-T, NTRU+ (add with <code>registerAlgorithm()</code>)</td></tr>
+    <tr><td>China</td><td>No standard yet</td><td><span class="st n">watching</span></td><td>—</td></tr>
+  </table></div>
+  <p style="margin-top:14px;color:var(--muted);font-size:15px">Also not built: HQC, Classic McEliece. FN-DSA (Falcon) is experimental and off by default. <a href="pq-standards.html">Full table, algorithm list and gaps →</a></p>
 </div></section>
 
 <section id="build"><div class="wrap">
@@ -363,7 +385,7 @@ POST /trqp/authorization
   <div class="note">A complete, tested <b>reference implementation and pilot platform</b> for BTN's open wallet architecture. Before live use with real exporters: replace the test certificate authority and test issuers with real ones, put keys in an HSM, run the OpenID Foundation conformance suite, and complete a security review and DPDP legal review.</div>
   <details><summary>Who holds the keys?</summary><p>In this web wallet, keys are kept encrypted on the server (AES-256-GCM under a master key). The key store is one replaceable file, so an HSM, a cloud KMS or keys on the exporter's own device can be plugged in.</p></details>
   <details><summary>Does the BTN registry see invoice details?</summary><p>No. Events carry credential ids, consent ids and fingerprints of document identifiers. Amounts appear only as bands. A production registry should use a keyed fingerprint and restrict who can query.</p></details>
-  <details><summary>Is it safe against quantum computers and AI agents?</summary><p>Consent receipts, events and the registry carry post-quantum signatures (ML-DSA, SLH-DSA) next to the classical ones; every credential gets a post-quantum anchor at its issuer; answers to BTN verifiers are encrypted with ML-KEM; TLS offers the hybrid post-quantum key exchange. Against AI-agent attacks: text from banks is cleaned and flagged, look-alikes are spotted, apps and agents can prepare but never share alone, and risky actions need a passkey. Details: Security page.</p></details>
+  <details><summary>Is it safe against quantum computers and AI agents?</summary><p>Consent receipts, events and the registry carry post-quantum signatures (ML-DSA, SLH-DSA) next to the classical ones; every credential gets a post-quantum anchor at its issuer; answers to BTN verifiers are encrypted with ML-KEM combined with a classical key; TLS offers a hybrid post-quantum key exchange when the server supports it. Not covered yet: LMS/XMSS, HQC, FrodoKEM, Classic McEliece and the Korean KpqC algorithms. Against AI-agent attacks: text from banks is cleaned and flagged, look-alikes are spotted, apps and agents can prepare but never share alone, and risky actions need a passkey. Details: Security page.</p></details>
   <details><summary>Does it work with EU and Inji wallets?</summary><p>Yes, at the protocol level: ISO mdoc and IETF SD-JWT VC with X.509, HAIP-style issuance and encrypted presentation, EU link schemes, and JSON-LD credentials with the Ed25519Signature2020 proofs used by Inji and Sunbird RC. Formats are cross-checked against independent libraries. Still to do: hardware key attestation (needs a phone app), EU trust lists, and certification runs on a public deployment. Details: Interoperability page.</p></details>
   <details><summary>Can I change the credential types?</summary><p>Yes. Types are data: a JSON Schema, which claims can be hidden, link keys, and who holds it. Add them in the admin screens or the API.</p></details>
   <details><summary>Licence?</summary><p>Apache-2.0. Use it, change it, ship it. Contributions welcome under the contributing guide.</p></details>
