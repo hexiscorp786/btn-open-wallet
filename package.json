@@ -18,7 +18,7 @@
   "dependencies": {
     "@digitalbazaar/credentials-context": "^3.2.0",
     "@digitalbazaar/data-integrity-context": "^2.0.1",
-    "@electric-sql/pglite": "^0.5.16",
+    "@electric-sql/pglite": "^0.6.3",
     "@noble/post-quantum": "^0.7.1",
     "@peculiar/x509": "^3.1.0",
     "@simplewebauthn/server": "^13.3.3",
