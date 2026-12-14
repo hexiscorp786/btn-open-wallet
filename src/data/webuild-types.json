@@ -1,0 +1,4197 @@
+[
+ {
+  "type": "EBWOIDCredential",
+  "display_name": "EU Business Wallet Owner ID (EBWOID)",
+  "description": "Identifies the legal person who owns a European Business Wallet (EUID, legal name). Issued by a business register.",
+  "holder_kind": "entity",
+  "versioned": false,
+  "default_validity_days": 365,
+  "subject_schema": {
+   "type": "object",
+   "additionalProperties": true,
+   "properties": {
+    "euid": {
+     "type": "string",
+     "description": "EUID where available, otherwise a similar constructed, unique per issuer identifier.",
+     "examples": [
+      "NOFOR.123456789"
+     ]
+    },
+    "name": {
+     "type": "string",
+     "description": "Official name of the EBW owner (economic operator or public sector body).",
+     "examples": [
+      "Example AS"
+     ]
+    },
+    "attestation_legal_category": {
+     "type": "string",
+     "description": "The legal category of the attestation.",
+     "enum": [
+      "QEAA",
+      "PUB-EAA",
+      "PuB-EAA"
+     ]
+    },
+    "date_of_expiry": {
+     "type": "string",
+     "description": "Administrative expiry date following ISO 8601.",
+     "format": "date",
+     "examples": [
+      "2027-12-31"
+     ]
+    },
+    "issuing_authority": {
+     "type": "string",
+     "description": "Name of the administrative authority, Commission (for Union entities), or QTSP issuing the EAA/QEAA; or ISO 3166-1 alpha-2 where applicable.",
+     "examples": [
+      "Brønnøysundregistrene"
+     ]
+    },
+    "issuing_country": {
+     "type": "string",
+     "description": "ISO 3166-1 alpha-2 code of the provider’s country/territory.",
+     "minLength": 2,
+     "maxLength": 2,
+     "examples": [
+      "NO",
+      "DE"
+     ]
+    },
+    "trust_anchor": {
+     "type": "string",
+     "format": "uri",
+     "description": "URL at which a machine-readable version of the trust anchor to be used for verifying the EBW-OID can be found or looked up.",
+     "examples": [
+      "https://trust.example.org/anchors/qtsp/eidas-tl"
+     ]
+    }
+   },
+   "required": [
+    "euid",
+    "name",
+    "attestation_legal_category",
+    "issuing_authority",
+    "issuing_country"
+   ]
+  },
+  "sd_claims": [
+   "euid",
+   "name",
+   "date_of_expiry"
+  ],
+  "refs": {
+   "euid": "euid"
+  },
+  "vct": "uri:eu.ebw.oid.1",
+  "dc_aliases": {
+   "euid": "id"
+  },
+  "ecosystem": "webuild",
+  "legal_category": "QEAA",
+  "rulebook_url": "https://github.com/webuild-consortium/webuild-attestation-rulebooks-catalog/tree/main/rulebooks/rb-ebwoid",
+  "source_schema": "vendor/webuild/schemas/ds001-ebwoid-sd-jwt.json",
+  "schema_version": "1.1.0"
+ },
+ {
+  "type": "EInvoiceAttestation",
+  "display_name": "eInvoice attestation (WE BUILD)",
+  "description": "A seller-signed attestation that binds an EN 16931 e-invoice by its hash (invoicePayloadHash) and carries the key invoice terms. Checked with integrity rules IR-EI-01 to IR-EI-09.",
+  "holder_kind": "entity",
+  "versioned": false,
+  "default_validity_days": 365,
+  "subject_schema": {
+   "type": "object",
+   "additionalProperties": true,
+   "properties": {
+    "attestation_legal_category": {
+     "type": "string",
+     "const": "non-qualified-EAA",
+     "description": "Legal category of the attestation. For this rulebook profile the exact value SHALL be `non-qualified-EAA`. Section 2.1."
+    },
+    "invoicePayloadHash": {
+     "type": "string",
+     "pattern": "^sha256:[0-9a-fA-F]{64}$",
+     "description": "Hash of the canonicalized invoice payload; binds the attestation to the external EN 16931 / Peppol BIS invoice (IR-EI-03). Section 2.2. NOTE: canonicalization method and hash algorithm are OPEN pending WP4 confirmation; sha256 assumed here."
+    },
+    "invoiceFormat": {
+     "type": "string",
+     "description": "Identifier of the invoice representation/profile used for the payload. Code list, Section 2.8.",
+     "examples": [
+      "EN16931",
+      "ZUGFeRD",
+      "INSBOUW"
+     ]
+    },
+    "invoiceNumber": {
+     "type": "string",
+     "minLength": 1,
+     "description": "EN 16931 BT-1. Invoice identifier, unique for the Supplier within the duplicate-detection window (IR-EI-04). Section 2.2."
+    },
+    "issueDate": {
+     "type": "string",
+     "format": "date",
+     "description": "EN 16931 BT-2. Invoice issue date (RFC 3339 full-date). Section 2.2."
+    },
+    "seller": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "name",
+      "identifier",
+      "vat",
+      "country"
+     ],
+     "description": "The Supplier (issuer). Mandatory. v0.8: replaces the flat seller* claims.",
+     "properties": {
+      "name": {
+       "type": "string",
+       "minLength": 1,
+       "description": "EN 16931 BT-27 (seller)/BT-44 (buyer). Registered legal name."
+      },
+      "identifier": {
+       "$ref": "#/$defs/identifier",
+       "description": "Legal-entity identifiers; at least euid SHALL be present."
+      },
+      "vat": {
+       "type": "string",
+       "minLength": 1,
+       "description": "EN 16931 BT-31 (seller)/BT-48 (buyer). VAT/tax registration identifier."
+      },
+      "country": {
+       "type": "string",
+       "pattern": "^[A-Z]{2}$",
+       "description": "EN 16931 BT-40 (seller)/BT-55 (buyer). ISO 3166-1 alpha-2 country code."
+      }
+     }
+    },
+    "buyer": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "name",
+      "identifier",
+      "vat",
+      "country"
+     ],
+     "description": "The Buyer (relying party). Optional as a whole; if present, all members SHALL be present. v0.8: replaces the flat buyer* claims.",
+     "properties": {
+      "name": {
+       "type": "string",
+       "minLength": 1,
+       "description": "EN 16931 BT-27 (seller)/BT-44 (buyer). Registered legal name."
+      },
+      "identifier": {
+       "$ref": "#/$defs/identifier",
+       "description": "Legal-entity identifiers; at least euid SHALL be present."
+      },
+      "vat": {
+       "type": "string",
+       "minLength": 1,
+       "description": "EN 16931 BT-31 (seller)/BT-48 (buyer). VAT/tax registration identifier."
+      },
+      "country": {
+       "type": "string",
+       "pattern": "^[A-Z]{2}$",
+       "description": "EN 16931 BT-40 (seller)/BT-55 (buyer). ISO 3166-1 alpha-2 country code."
+      }
+     }
+    },
+    "BuyerElectronicAddress": {
+     "type": "string",
+     "minLength": 1,
+     "description": "EN 16931 BT-49. Address/endpoint identifier for delivery/receipt handling. Section 2.3."
+    },
+    "amountDueForPayment": {
+     "$ref": "#/$defs/monetaryString",
+     "description": "EN 16931 BT-115. Total payable amount. Section 2.2."
+    },
+    "invoiceTotalVatAmount": {
+     "$ref": "#/$defs/monetaryString",
+     "description": "EN 16931 BT-110. Total VAT amount for this invoice; SHALL equal the sum of taxSubtotal.taxAmount when taxSubtotal is present (IR-EI-07). Section 2.2."
+    },
+    "InvoiceCurrencyCode": {
+     "type": "string",
+     "pattern": "^[A-Z]{3}$",
+     "description": "EN 16931 BT-5. ISO 4217 invoice currency code. Section 2.2."
+    },
+    "taxSubtotal": {
+     "type": "array",
+     "description": "EN 16931 BG-23. VAT breakdown, one entry per tax category/rate. Section 2.3/2.4.",
+     "minItems": 1,
+     "items": {
+      "$ref": "#/$defs/taxSubtotalItem"
+     }
+    },
+    "paymentInstructions": {
+     "$ref": "#/$defs/paymentInstructions",
+     "description": "EN 16931 BG-16. Payment-related information. Contains sensitive payment data; issuer MUST make selectively disclosable. Section 2.3/2.4/3.2."
+    },
+    "evidenceReferences": {
+     "type": "array",
+     "description": "References to supporting evidence items (e.g. purchase order, delivery note). Section 2.3/2.4.",
+     "items": {
+      "$ref": "#/$defs/evidenceReferenceItem"
+     }
+    },
+    "invoiceLifecycleStatus": {
+     "type": "string",
+     "enum": [
+      "active",
+      "corrected",
+      "cancelled",
+      "credited"
+     ],
+     "description": "Business lifecycle status for corrections, cancellations and credit notes. If omitted, the lifecycle status SHALL be interpreted as `active`. Distinct from the registered `status` metadata claim used for Token Status List revocation. Sections 2.3, 2.8 and IR-EI-09."
+    },
+    "precedingInvoiceReference": {
+     "type": "string",
+     "minLength": 1,
+     "description": "EN 16931 BT-25. Identifier of the original or preceding invoice. SHALL be present when invoiceLifecycleStatus is corrected, cancelled or credited; MAY be omitted when the lifecycle status is active or omitted. Section 2.4 and IR-EI-09."
+    }
+   },
+   "required": [
+    "attestation_legal_category",
+    "invoicePayloadHash",
+    "invoiceNumber",
+    "issueDate",
+    "seller",
+    "amountDueForPayment",
+    "invoiceTotalVatAmount",
+    "InvoiceCurrencyCode"
+   ],
+   "$defs": {
+    "monetaryString": {
+     "type": "string",
+     "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+     "description": "Monetary amount carried as a string to preserve exact decimal representation."
+    },
+    "percentString": {
+     "type": "string",
+     "pattern": "^[0-9]+(\\.[0-9]+)?$",
+     "description": "Percentage carried as a string."
+    },
+    "identifier": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "euid"
+     ],
+     "description": "Legal-entity identifiers. euid mandatory (verified, IR-EI-06); others optional/unverified.",
+     "properties": {
+      "euid": {
+       "type": "string",
+       "minLength": 1,
+       "description": "European Unique Identifier. Verified (IR-EI-06)."
+      },
+      "lei": {
+       "type": "string",
+       "minLength": 1,
+       "description": "Legal Entity Identifier, ISO 17442. Unverified."
+      },
+      "tax": {
+       "type": "string",
+       "minLength": 1,
+       "description": "National tax/registration number. Unverified."
+      },
+      "gln": {
+       "type": "string",
+       "minLength": 1,
+       "description": "GS1 Global Location Number. Unverified."
+      },
+      "duns": {
+       "type": "string",
+       "minLength": 1,
+       "description": "Dun & Bradstreet DUNS. Unverified."
+      },
+      "eori": {
+       "type": "string",
+       "minLength": 1,
+       "description": "EU customs identifier. Unverified."
+      },
+      "bpnl": {
+       "type": "string",
+       "minLength": 1,
+       "description": "Catena-X Business Partner Number Legal, ICD 0243. Unverified."
+      },
+      "siren": {
+       "type": "string",
+       "minLength": 1,
+       "description": "French national company identifier. Unverified."
+      }
+     }
+    },
+    "taxSubtotalItem": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "taxCategoryCode",
+      "taxableAmount",
+      "taxPercent",
+      "taxAmount"
+     ],
+     "properties": {
+      "taxCategoryCode": {
+       "type": "string",
+       "enum": [
+        "S",
+        "Z",
+        "E",
+        "AE",
+        "G",
+        "O",
+        "K"
+       ],
+       "description": "EN 16931 BT-118 / UNCL 5305 VAT category code (EN 16931-aligned subset). Section 2.8."
+      },
+      "taxableAmount": {
+       "$ref": "#/$defs/monetaryString",
+       "description": "EN 16931 BT-116. Sum of net amounts for this VAT category/rate."
+      },
+      "taxPercent": {
+       "$ref": "#/$defs/percentString",
+       "description": "EN 16931 BT-119. VAT percentage rate."
+      },
+      "taxAmount": {
+       "$ref": "#/$defs/monetaryString",
+       "description": "EN 16931 BT-117. Total VAT calculated for this subtotal."
+      },
+      "taxExemptionReasonCode": {
+       "type": "string",
+       "description": "EN 16931 BT-121. Standardized VAT exemption reason code (optional within group)."
+      }
+     }
+    },
+    "paymentInstructions": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "paymentMeansCode",
+      "paymentAccountIdentifier"
+     ],
+     "properties": {
+      "paymentMeansCode": {
+       "type": "string",
+       "enum": [
+        "30",
+        "48",
+        "49",
+        "58"
+       ],
+       "description": "EN 16931 BT-81 / UNCL 4461. 30=Credit transfer, 48=Bank card, 49=Direct debit, 58=SEPA credit transfer. Section 2.8."
+      },
+      "paymentMeansText": {
+       "type": "string",
+       "description": "EN 16931 BT-82. Text description of the payment method (optional within group)."
+      },
+      "paymentAccountIdentifier": {
+       "type": "string",
+       "minLength": 1,
+       "description": "EN 16931 BT-84. Payment account identifier (IBAN or other bank account number)."
+      },
+      "paymentCardPAN": {
+       "type": "string",
+       "description": "EN 16931 BT-87. Payment card PAN, masked or full (optional within group)."
+      }
+     }
+    },
+    "evidenceReferenceItem": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "evidenceReferencesType",
+      "evidenceUri",
+      "evidenceHash"
+     ],
+     "properties": {
+      "evidenceReferencesType": {
+       "type": "string",
+       "enum": [
+        "purchase_order",
+        "delivery_note",
+        "contract",
+        "acceptance_evidence",
+        "other"
+       ],
+       "description": "Type of the referenced supporting evidence item. Section 2.8."
+      },
+      "evidenceUri": {
+       "type": "string",
+       "format": "uri",
+       "description": "Publicly accessible URI of the evidence item (must be public; no protected-URI auth mechanism is standardized). Section 2.8."
+      },
+      "evidenceHash": {
+       "type": "string",
+       "pattern": "^sha256:[0-9a-fA-F]{64}$",
+       "description": "Hash of the evidence item referenced by evidenceUri, for integrity binding (IR-EI-08)."
+      }
+     }
+    }
+   },
+   "allOf": [
+    {
+     "if": {
+      "required": [
+       "invoiceLifecycleStatus"
+      ],
+      "properties": {
+       "invoiceLifecycleStatus": {
+        "enum": [
+         "corrected",
+         "cancelled",
+         "credited"
+        ]
+       }
+      }
+     },
+     "then": {
+      "required": [
+       "precedingInvoiceReference"
+      ]
+     }
+    }
+   ]
+  },
+  "sd_claims": [
+   "invoicePayloadHash",
+   "invoiceFormat",
+   "invoiceNumber",
+   "issueDate",
+   "seller",
+   "buyer",
+   "BuyerElectronicAddress",
+   "amountDueForPayment",
+   "invoiceTotalVatAmount",
+   "InvoiceCurrencyCode",
+   "taxSubtotal",
+   "paymentInstructions",
+   "evidenceReferences",
+   "invoiceLifecycleStatus",
+   "precedingInvoiceReference"
+  ],
+  "refs": {
+   "invoiceNumber": "invoiceNumber",
+   "euid": "seller.identifier.euid",
+   "invoiceHash": "invoicePayloadHash"
+  },
+  "vct": "eu.we-build:einvoice:1",
+  "ecosystem": "webuild",
+  "legal_category": "non-qualified-EAA",
+  "rulebook_url": "https://github.com/webuild-consortium/webuild-attestation-rulebooks-catalog/tree/main/rulebooks/rb-eInvoice",
+  "source_schema": "vendor/webuild/schemas/eInvoice-sd-jwt.json",
+  "schema_version": null
+ },
+ {
+  "type": "PaymentTermsAttestation",
+  "display_name": "Payment terms (WE BUILD)",
+  "description": "Agreed payment terms between a buyer and a supplier: due period, currency, Incoterm.",
+  "holder_kind": "entity",
+  "versioned": false,
+  "default_validity_days": 365,
+  "subject_schema": {
+   "type": "object",
+   "additionalProperties": true,
+   "properties": {
+    "issuing_entity": {
+     "type": "string"
+    },
+    "issuing_country": {
+     "type": "string",
+     "pattern": "^[A-Z]{2}$"
+    },
+    "attestation_legal_category": {
+     "type": "string",
+     "const": "EAA"
+    },
+    "schema_version": {
+     "type": "string"
+    },
+    "trust_anchor_url": {
+     "type": "string",
+     "format": "uri"
+    },
+    "payment_due": {
+     "type": "string",
+     "pattern": "^P([0-9]+D)?(T([0-9]+H)?([0-9]+M)?([0-9]+(\\.[0-9]+)?S)?)?$"
+    },
+    "currency": {
+     "type": "string",
+     "pattern": "^[A-Z]{3}$"
+    },
+    "incoterm": {
+     "type": "string",
+     "enum": [
+      "EXW",
+      "FCA",
+      "CPT",
+      "CIP",
+      "DAP",
+      "DPU",
+      "DDP",
+      "FAS",
+      "FOB",
+      "CFR",
+      "CIF"
+     ]
+    },
+    "buyer_identifier": {
+     "type": "object",
+     "description": "Unique identifiers of the buyer party. At least one identifier MUST be present.",
+     "properties": {
+      "euid": {
+       "type": "string"
+      },
+      "lei": {
+       "type": "string"
+      },
+      "tax": {
+       "type": "string"
+      },
+      "gln": {
+       "type": "string"
+      },
+      "duns": {
+       "type": "string"
+      },
+      "eori": {
+       "type": "string"
+      },
+      "bpnl": {
+       "type": "string"
+      },
+      "siren": {
+       "type": "string"
+      }
+     },
+     "minProperties": 1,
+     "additionalProperties": false
+    },
+    "supplier_identifier": {
+     "type": "object",
+     "description": "Unique identifiers of the supplier party. At least one identifier MUST be present.",
+     "properties": {
+      "euid": {
+       "type": "string"
+      },
+      "lei": {
+       "type": "string"
+      },
+      "tax": {
+       "type": "string"
+      },
+      "gln": {
+       "type": "string"
+      },
+      "duns": {
+       "type": "string"
+      },
+      "eori": {
+       "type": "string"
+      },
+      "bpnl": {
+       "type": "string"
+      },
+      "siren": {
+       "type": "string"
+      }
+     },
+     "minProperties": 1,
+     "additionalProperties": false
+    },
+    "agreement_date": {
+     "type": "string",
+     "format": "date"
+    },
+    "payment_reference_event": {
+     "type": "string",
+     "enum": [
+      "invoice_date",
+      "delivery_date",
+      "order_date",
+      "acceptance_date",
+      "shipment_date"
+     ]
+    },
+    "contract_reference": {
+     "type": "string"
+    },
+    "transaction_amount": {
+     "type": "number",
+     "minimum": 0
+    },
+    "delivery_location": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "attestation_legal_category",
+    "payment_due",
+    "currency",
+    "incoterm",
+    "buyer_identifier",
+    "supplier_identifier",
+    "agreement_date"
+   ]
+  },
+  "sd_claims": [
+   "payment_due",
+   "currency",
+   "incoterm",
+   "buyer_identifier",
+   "supplier_identifier",
+   "agreement_date",
+   "payment_reference_event",
+   "contract_reference",
+   "transaction_amount",
+   "delivery_location"
+  ],
+  "refs": {},
+  "vct": "eu.we-build:paymentterms:1",
+  "ecosystem": "webuild",
+  "legal_category": "EAA",
+  "rulebook_url": "https://github.com/webuild-consortium/webuild-attestation-rulebooks-catalog/tree/main/rulebooks/rb-payment-terms",
+  "source_schema": "vendor/webuild/schemas/payment-terms-sd-jwt.json",
+  "schema_version": "0.1.0"
+ },
+ {
+  "type": "CompanyInfoAttestation",
+  "display_name": "Company information (WE BUILD)",
+  "description": "Register information about a company, such as size and activity.",
+  "holder_kind": "entity",
+  "versioned": false,
+  "default_validity_days": 365,
+  "subject_schema": {
+   "type": "object",
+   "additionalProperties": true,
+   "properties": {
+    "issuing_entity": {
+     "type": "string",
+     "description": "Identifier of the legal entity that issued the attestation. For EAA this is the subject entity. For QEAA this is the QTSP. NOT selectively disclosable."
+    },
+    "attestation_legal_category": {
+     "type": "string",
+     "enum": [
+      "EAA",
+      "QEAA"
+     ],
+     "description": "Legal category of this attestation under eIDAS 2. SHALL be 'EAA' or 'QEAA'. NOT selectively disclosable."
+    },
+    "schema_version": {
+     "type": "string",
+     "description": "Version of the schema used for this attestation. Optional metadata.",
+     "examples": [
+      "1.0"
+     ]
+    },
+    "trust_anchor_url": {
+     "type": "string",
+     "format": "uri",
+     "description": "URL where the trust anchor for verifying this attestation can be retrieved. Optional metadata."
+    },
+    "legal_entity": {
+     "type": "object",
+     "description": "Identifies the legal entity that issued the attestation and on whose behalf the authorised persons act. SHALL appear exactly once. SHALL be individually selectively disclosable as a top-level claim.",
+     "additionalProperties": false,
+     "properties": {
+      "legal_person": {
+       "type": "object",
+       "description": "The official legal name and legal form of the entity issuing the attestation.",
+       "additionalProperties": false,
+       "properties": {
+        "legal_person_name": {
+         "type": "string",
+         "description": "The complete official legal name of the legal entity.",
+         "examples": [
+          "Example GmbH"
+         ]
+        },
+        "legal_form_type": {
+         "type": "string",
+         "description": "The legal form of the legal entity (e.g., GmbH, S.A., Ltd, BV).",
+         "examples": [
+          "GmbH",
+          "S.A.",
+          "Ltd",
+          "BV"
+         ]
+        }
+       },
+       "required": [
+        "legal_person_name",
+        "legal_form_type"
+       ]
+      },
+      "identifier": {
+       "type": "object",
+       "description": "Legal identifiers for the entity. The EUID is mandatory; LEI and tax number are optional.",
+       "additionalProperties": false,
+       "properties": {
+        "euid": {
+         "type": "string",
+         "description": "The European Unique Identifier (EUID) of the legal entity per Directive (EU) 2017/1132. SHALL be a non-empty string.",
+         "minLength": 1,
+         "examples": [
+          "DE-HRB-123456"
+         ]
+        },
+        "lei": {
+         "type": "string",
+         "description": "Legal Entity Identifier (LEI) per ISO 17442. When present, SHALL be exactly 20 characters.",
+         "pattern": "^[A-Z0-9]{20}$",
+         "examples": [
+          "5493001KJTIIGC8Y1R12"
+         ]
+        },
+        "tax": {
+         "type": "string",
+         "description": "National company tax or registration number. Optional.",
+         "examples": [
+          "DE123456789"
+         ]
+        },
+        "gln": {
+         "type": "string",
+         "description": "Global Location Number for legal entities — GS1 identifier"
+        },
+        "duns": {
+         "type": "string",
+         "description": "Data Universal Numbering System — Dun & Bradstreet identifier"
+        },
+        "eori": {
+         "type": "string",
+         "description": "Economic Operators Registration and Identification number — EU customs identifier"
+        },
+        "bpnl": {
+         "type": "string",
+         "description": "Business Partner Number Legal entity — Catena-X identifier per ICD 0243"
+        },
+        "siren": {
+         "type": "string",
+         "description": "Système d'Identification du Répertoire des ENtreprises — French company identifier"
+        }
+       },
+       "required": [
+        "euid"
+       ]
+      }
+     },
+     "required": [
+      "legal_person",
+      "identifier"
+     ]
+    },
+    "number_of_employees": {
+     "type": "string",
+     "description": "Total number of employees in the legal entity at the time of reporting. SHALL be a non-negative integer. MUST be selectively disclosable (SD claim)."
+    },
+    "trade_alias": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 0
+     },
+     "description": "Registered trade names or aliases under which the legal entity operates. MAY contain zero or more text values. Optional. MUST be selectively disclosable."
+    },
+    "previous_legal_name": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 0
+     },
+     "description": "Previously registered legal name(s) of the entity. SHALL NOT contain the current legal name. Optional. MUST be selectively disclosable."
+    },
+    "financial_statements": {
+     "type": "object",
+     "description": "Structured financial reporting data following a specified taxonomy. Mandatory. MUST be selectively disclosable as a unit.",
+     "required": [
+      "taxonomy",
+      "facts"
+     ],
+     "properties": {
+      "taxonomy": {
+       "type": "string",
+       "description": "Financial reporting standard used to structure and label financial data.",
+       "examples": [
+        "IFRS",
+        "US-GAAP",
+        "LOCAL-GAAP",
+        "OECD"
+       ]
+      },
+      "facts": {
+       "type": "array",
+       "minItems": 1,
+       "description": "List of reported financial facts. SHALL contain at least one Fact object.",
+       "items": {
+        "$ref": "#/$defs/Fact"
+       }
+      }
+     },
+     "additionalProperties": false
+    }
+   },
+   "required": [
+    "issuing_entity",
+    "legal_entity",
+    "attestation_legal_category",
+    "number_of_employees"
+   ],
+   "$defs": {
+    "Fact": {
+     "type": "object",
+     "title": "Financial Fact",
+     "description": "A single reported financial data point associated with a specific reporting period, taxonomy concept, unit, and value.",
+     "required": [
+      "id",
+      "concept",
+      "value",
+      "unit",
+      "period_start",
+      "period_end"
+     ],
+     "properties": {
+      "id": {
+       "type": "string",
+       "minLength": 1,
+       "description": "Unique identifier of the fact within the attestation. SHALL be unique within the facts array."
+      },
+      "concept": {
+       "type": "string",
+       "description": "Name of the reported financial metric. SHALL use a standardized concept code from Section 2.8.4.",
+       "enum": [
+        "Revenue",
+        "Turnover",
+        "CostOfSales",
+        "GrossProfit",
+        "OperatingExpenses",
+        "EBIT",
+        "NetIncome",
+        "Assets",
+        "CurrentAssets",
+        "NonCurrentAssets",
+        "Liabilities",
+        "CurrentLiabilities",
+        "Equity",
+        "OperatingCashFlow",
+        "InvestingCashFlow",
+        "FinancingCashFlow",
+        "NetCashFlow",
+        "EBITDA",
+        "GrossMargin",
+        "NetMargin",
+        "DebtToEquity"
+       ]
+      },
+      "value": {
+       "type": "number",
+       "minimum": 0,
+       "description": "Reported numeric value of the fact. SHALL be a non-negative numeric value where applicable."
+      },
+      "unit": {
+       "type": "string",
+       "minLength": 1,
+       "description": "Unit of measurement. When representing a monetary value SHALL follow ISO 4217 (e.g., EUR, USD). Non-monetary: '%' or 'ratio'.",
+       "examples": [
+        "EUR",
+        "USD",
+        "GBP",
+        "CHF",
+        "%",
+        "ratio"
+       ]
+      },
+      "period_start": {
+       "type": "string",
+       "format": "date",
+       "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+       "description": "Start date of the reporting period. SHALL be a valid ISO 8601 date (YYYY-MM-DD)."
+      },
+      "period_end": {
+       "type": "string",
+       "format": "date",
+       "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+       "description": "End date of the reporting period. SHALL be a valid ISO 8601 date (YYYY-MM-DD). SHALL be equal to or later than period_start."
+      }
+     }
+    }
+   }
+  },
+  "sd_claims": [
+   "legal_entity",
+   "number_of_employees",
+   "trade_alias",
+   "previous_legal_name",
+   "financial_statements"
+  ],
+  "refs": {},
+  "vct": "eu.we-build:companyinfo:1",
+  "ecosystem": "webuild",
+  "legal_category": "EAA",
+  "rulebook_url": "https://github.com/webuild-consortium/webuild-attestation-rulebooks-catalog/tree/main/rulebooks/rb-company-info",
+  "source_schema": "vendor/webuild/schemas/company-info-sd-jwt.json",
+  "schema_version": null
+ },
+ {
+  "type": "VATIDAttestation",
+  "display_name": "VAT identification (EU)",
+  "description": "Confirms a VAT registration. The Indian equivalent is the GSTIN.",
+  "holder_kind": "entity",
+  "versioned": false,
+  "default_validity_days": 365,
+  "subject_schema": {
+   "type": "object",
+   "additionalProperties": true,
+   "properties": {
+    "attestation_legal_category": {
+     "type": "string",
+     "enum": [
+      "QEAA",
+      "PuB-EAA"
+     ],
+     "description": "Legal category of the attestation issuer.",
+     "examples": [
+      "PuB-EAA"
+     ]
+    },
+    "VAT_registered_unit": {
+     "type": "object",
+     "description": "VAT registered unit that uses the VAT-ID",
+     "properties": {
+      "vat_id": {
+       "type": "string",
+       "description": "VAT identification number assigned to the economic operator.",
+       "examples": [
+        "NL001234567B01"
+       ]
+      },
+      "name": {
+       "type": "string",
+       "description": "Official name associated with the VAT registration.",
+       "examples": [
+        "KLM Royal Dutch Airlines"
+       ]
+      },
+      "validity_period": {
+       "type": "array",
+       "description": "Period during which the VAT registration is valid.",
+       "examples": [
+        [
+         {
+          "start_date": "2020-01-15",
+          "end_date": "2027-12-31"
+         }
+        ]
+       ],
+       "items": {
+        "type": "object",
+        "properties": {
+         "start_date": {
+          "type": "string",
+          "format": "date",
+          "description": "Date from which the VAT registration is valid.",
+          "examples": [
+           "2020-01-15"
+          ]
+         },
+         "end_date": {
+          "type": "string",
+          "format": "date",
+          "description": "Date until which the VAT registration remains valid.",
+          "examples": [
+           "2027-12-31"
+          ]
+         }
+        },
+        "required": [
+         "start_date"
+        ],
+        "additionalProperties": false
+       }
+      },
+      "economic_operator": {
+       "type": "object",
+       "description": "Legal entity or natural person holding the VAT registration.",
+       "properties": {
+        "legal_person": {
+         "type": "object",
+         "description": "reference to the legal_person holding the vat-id",
+         "properties": {
+          "legal_identifier": {
+           "type": "string",
+           "description": "Official legal identifier of the organisation.",
+           "examples": [
+            "NL801234567B01"
+           ]
+          },
+          "legal_name": {
+           "type": "string",
+           "description": "Registered legal name of the organisation.",
+           "examples": [
+            "KLM Royal Dutch Airlines N.V."
+           ]
+          }
+         },
+         "required": [
+          "legal_identifier",
+          "legal_name"
+         ],
+         "additionalProperties": false
+        },
+        "natural_person": {
+         "type": "object",
+         "properties": {
+          "family_name": {
+           "type": "string",
+           "description": "Family name of the natural person.",
+           "examples": [
+            "Jansen"
+           ]
+          },
+          "given_name": {
+           "type": "string",
+           "description": "Given name of the natural person.",
+           "examples": [
+            "Pieter"
+           ]
+          },
+          "birth_date": {
+           "type": "string",
+           "format": "date",
+           "description": "Date of birth of the natural person.",
+           "examples": [
+            "1980-05-10"
+           ]
+          },
+          "birth_place": {
+           "type": "string",
+           "description": "Place of birth of the natural person.",
+           "examples": [
+            "Amsterdam"
+           ]
+          },
+          "tin": {
+           "type": "string",
+           "description": "Tax Identification Number of the economic operator.",
+           "examples": [
+            "123456789"
+           ]
+          },
+          "personal_administrative_number": {
+           "type": "string",
+           "description": "National administrative identification number.",
+           "examples": [
+            "999999999"
+           ]
+          }
+         },
+         "required": [
+          "family_name",
+          "given_name",
+          "birth_date"
+         ],
+         "additionalProperties": false
+        }
+       },
+       "oneOf": [
+        {
+         "required": [
+          "legal_person"
+         ],
+         "not": {
+          "required": [
+           "natural_person"
+          ]
+         }
+        },
+        {
+         "required": [
+          "natural_person"
+         ],
+         "not": {
+          "required": [
+           "legal_person"
+          ]
+         }
+        }
+       ],
+       "additionalProperties": false
+      },
+      "registered_eu_cross_border_transactions": {
+       "type": "boolean",
+       "description": "Indicates whether the operator is registered for EU cross-border transactions.",
+       "examples": [
+        true
+       ]
+      },
+      "organisation_type": {
+       "type": "string",
+       "description": "Legal form of the organisation.",
+       "examples": [
+        "N.V."
+       ]
+      },
+      "address": {
+       "type": "object",
+       "description": "Registered address of the economic operator.",
+       "properties": {
+        "po_box": {
+         "type": "string",
+         "description": "Post office box number.",
+         "examples": [
+          "PO Box 100"
+         ]
+        },
+        "thoroughfare": {
+         "type": "string",
+         "description": "Street name.",
+         "examples": [
+          "Amsterdamse Ring"
+         ]
+        },
+        "location_designator": {
+         "type": "string",
+         "description": "Street number, building, or unit identifier.",
+         "examples": [
+          "2A"
+         ]
+        },
+        "post_code": {
+         "type": "string",
+         "description": "Postal code.",
+         "examples": [
+          "1101 DA"
+         ]
+        },
+        "post_name": {
+         "type": "string",
+         "description": "City or locality name.",
+         "examples": [
+          "Amsterdam"
+         ]
+        },
+        "admin_unit_l1": {
+         "type": "string",
+         "description": "First-level administrative region.",
+         "examples": [
+          "North Holland"
+         ]
+        },
+        "admin_unit_l2": {
+         "type": "string",
+         "description": "Second-level administrative region.",
+         "examples": [
+          "Amsterdam"
+         ]
+        }
+       }
+      },
+      "economic_activity": {
+       "type": "array",
+       "description": "Economic activity classifications associated with the operator.",
+       "items": {
+        "type": "object",
+        "properties": {
+         "nomenclature": {
+          "type": "string",
+          "description": "Classification system used for economic activity.",
+          "enum": [
+           "NACE",
+           "NACE-BEL",
+           "CZ-NACE",
+           "DB07",
+           "WZ",
+           "KAD",
+           "CNAE",
+           "NAF",
+           "NKD",
+           "ATECO",
+           "TEAOR",
+           "SBI",
+           "ONACE",
+           "PKD",
+           "CAE",
+           "CAEN",
+           "SKD",
+           "OKEC",
+           "TOL",
+           "SNI",
+           "UK SIC",
+           "NOGA"
+          ],
+          "examples": [
+           "NACE"
+          ]
+         },
+         "nomenclature_version": {
+          "type": "string",
+          "description": "Version of the Classification system used for economic activity.",
+          "examples": [
+           "Rev 2.1"
+          ]
+         },
+         "id": {
+          "type": "string",
+          "description": "Code identifying the economic activity.",
+          "examples": [
+           "51.10"
+          ]
+         },
+         "description": {
+          "type": "object",
+          "minProperties": 1,
+          "patternProperties": {
+           "^[a-z]{2,3}(-[A-Z]{2})?$": {
+            "type": "string",
+            "minLength": 1
+           }
+          },
+          "additionalProperties": false
+         }
+        },
+        "required": [
+         "nomenclature",
+         "id"
+        ],
+        "additionalProperties": false
+       }
+      }
+     },
+     "required": [
+      "vat_id",
+      "name",
+      "validity_period",
+      "economic_operator",
+      "registered_eu_cross_border_transactions"
+     ]
+    },
+    "issuer": {
+     "type": "object",
+     "description": "Information about the authority that issues the attestation.",
+     "properties": {
+      "authentic_source_country": {
+       "type": "string",
+       "pattern": "^[A-Z]{2}$",
+       "description": "ISO 3166-1 alpha-2 country code of the authentic source.",
+       "examples": [
+        "NL"
+       ]
+      },
+      "vat_id_authentic_source": {
+       "type": "string",
+       "description": "Authoritative source maintaining VAT registration information.",
+       "examples": [
+        "Ministerie van Financiën - Belastingdienst"
+       ]
+      },
+      "location_status": {
+       "type": "string",
+       "format": "uri",
+       "description": "URI where the VAT registration status can be verified.",
+       "examples": [
+        "https://www.belastingdienst.nl/vat-status/NL001234567B01"
+       ]
+      }
+     },
+     "required": [
+      "authentic_source_country",
+      "vat_id_authentic_source"
+     ],
+     "additionalProperties": false
+    },
+    "trust_anchor": {
+     "type": "string",
+     "format": "uri",
+     "description": "Trust anchor URI used to validate the attestation chain.",
+     "examples": [
+      "https://www.belastingdienst.nl/trust-anchor/vat-id-2024"
+     ]
+    }
+   },
+   "required": [
+    "VAT_registered_unit",
+    "attestation_legal_category",
+    "issuer",
+    "trust_anchor"
+   ]
+  },
+  "sd_claims": [
+   "VAT_registered_unit",
+   "issuer"
+  ],
+  "refs": {},
+  "vct": "uri:eu.eudi.vat.3",
+  "ecosystem": "webuild",
+  "legal_category": "QEAA",
+  "rulebook_url": "https://github.com/webuild-consortium/webuild-attestation-rulebooks-catalog/tree/main/rulebooks/rb-vat-id",
+  "source_schema": "vendor/webuild/schemas/vat-id-sd-jwt.json",
+  "schema_version": null
+ },
+ {
+  "type": "AuthorisedSignatoriesAttestation",
+  "display_name": "Authorised signatories (WE BUILD)",
+  "description": "Who may sign for the company, and how (alone or jointly).",
+  "holder_kind": "entity",
+  "versioned": false,
+  "default_validity_days": 365,
+  "subject_schema": {
+   "type": "object",
+   "additionalProperties": true,
+   "properties": {
+    "attestation_legal_category": {
+     "type": "string",
+     "description": "The legal category of the attestation as defined by eIDAS 2. For the AuthorisedSignatories Attestation self-issued by the legal entity, this SHALL be 'EAA'. SHALL NOT be selectively disclosable.",
+     "enum": [
+      "EAA"
+     ]
+    },
+    "schema_version": {
+     "type": "string",
+     "description": "Version of the AuthorisedSignatories attestation schema used. SHALL be a non-empty string when present.",
+     "minLength": 1,
+     "examples": [
+      "1.0",
+      "0.1.0"
+     ]
+    },
+    "legal_entity": {
+     "type": "object",
+     "description": "Identifies the legal entity that issued the attestation and on whose behalf the authorised persons act. SHALL appear exactly once. SHALL be individually selectively disclosable as a top-level claim.",
+     "additionalProperties": false,
+     "properties": {
+      "legal_person": {
+       "type": "object",
+       "description": "The official legal name and legal form of the entity issuing the attestation.",
+       "additionalProperties": false,
+       "properties": {
+        "legal_person_name": {
+         "type": "string",
+         "description": "The complete official legal name of the legal entity.",
+         "examples": [
+          "Example GmbH"
+         ]
+        },
+        "legal_form_type": {
+         "type": "string",
+         "description": "The legal form of the legal entity (e.g., GmbH, S.A., Ltd, BV).",
+         "examples": [
+          "GmbH",
+          "S.A.",
+          "Ltd",
+          "BV"
+         ]
+        }
+       },
+       "required": [
+        "legal_person_name",
+        "legal_form_type"
+       ]
+      },
+      "identifier": {
+       "type": "object",
+       "description": "Legal identifiers for the entity. The EUID is mandatory; LEI and tax number are optional.",
+       "additionalProperties": false,
+       "properties": {
+        "euid": {
+         "type": "string",
+         "description": "The European Unique Identifier (EUID) of the legal entity per Directive (EU) 2017/1132. SHALL be a non-empty string.",
+         "minLength": 1,
+         "examples": [
+          "DE-HRB-123456"
+         ]
+        },
+        "lei": {
+         "type": "string",
+         "description": "Legal Entity Identifier (LEI) per ISO 17442. When present, SHALL be exactly 20 characters.",
+         "pattern": "^[A-Z0-9]{20}$",
+         "examples": [
+          "5493001KJTIIGC8Y1R12"
+         ]
+        },
+        "tax": {
+         "type": "string",
+         "description": "National company tax or registration number. Optional.",
+         "examples": [
+          "DE123456789"
+         ]
+        },
+        "gln": {
+         "type": "string",
+         "description": "Global Location Number for legal entities — GS1 identifier"
+        },
+        "duns": {
+         "type": "string",
+         "description": "Data Universal Numbering System — Dun & Bradstreet identifier"
+        },
+        "eori": {
+         "type": "string",
+         "description": "Economic Operators Registration and Identification number — EU customs identifier"
+        },
+        "bpnl": {
+         "type": "string",
+         "description": "Business Partner Number Legal entity — Catena-X identifier per ICD 0243"
+        },
+        "siren": {
+         "type": "string",
+         "description": "Système d'Identification du Répertoire des ENtreprises — French company identifier"
+        }
+       },
+       "required": [
+        "euid"
+       ]
+      }
+     },
+     "required": [
+      "legal_person",
+      "identifier"
+     ]
+    },
+    "authorised_persons": {
+     "type": "array",
+     "description": "Array of authorised person objects. SHALL contain at least one entry. Each entry represents a natural person authorised to act on behalf of the legal entity. SHALL be individually selectively disclosable as a top-level claim.",
+     "minItems": 1,
+     "items": {
+      "type": "object",
+      "description": "A single authorised person entry containing personal, role, and optionally identification information.",
+      "additionalProperties": false,
+      "properties": {
+       "natural_person": {
+        "type": "object",
+        "description": "Core personal identity attributes of the authorised person. All three fields are mandatory.",
+        "additionalProperties": false,
+        "properties": {
+         "first_name": {
+          "type": "string",
+          "description": "The first names in full (including all given names and middle names) of the authorised person.",
+          "examples": [
+           "Maria Anna",
+           "Jean"
+          ]
+         },
+         "surname": {
+          "type": "string",
+          "description": "The surnames in full (all family names/last names) of the authorised person.",
+          "examples": [
+           "Müller",
+           "Dupont"
+          ]
+         },
+         "date_of_birth": {
+          "type": "string",
+          "description": "Day, month, and year of birth of the authorised person per ISO 8601. Format: YYYY-MM-DD.",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "examples": [
+           "1982-07-14",
+           "1975-11-30"
+          ]
+         }
+        },
+        "required": [
+         "first_name",
+         "surname",
+         "date_of_birth"
+        ]
+       },
+       "birth_place": {
+        "type": "object",
+        "description": "Place of birth of the authorised person. Locality and country are mandatory; region is optional.",
+        "additionalProperties": false,
+        "properties": {
+         "locality": {
+          "type": "string",
+          "description": "Locality (city or town) where the natural person was born.",
+          "examples": [
+           "Munich",
+           "Paris"
+          ]
+         },
+         "country": {
+          "type": "string",
+          "description": "Country where the natural person was born. SHALL be a valid ISO 3166-1 alpha-3 country code.",
+          "pattern": "^[A-Z]{3}$",
+          "examples": [
+           "DEU",
+           "FRA"
+          ]
+         },
+         "region": {
+          "type": "string",
+          "description": "Optional additional detail on the region or state of birth.",
+          "examples": [
+           "Bavaria",
+           "Île-de-France"
+          ]
+         }
+        },
+        "required": [
+         "locality",
+         "country"
+        ]
+       },
+       "citizenship": {
+        "type": "array",
+        "description": "Nationality or nationalities of the authorised person. SHALL contain at least one valid ISO 3166-1 alpha-3 country code.",
+        "minItems": 1,
+        "items": {
+         "type": "string",
+         "description": "ISO 3166-1 alpha-3 country code representing a nationality held by the person.",
+         "pattern": "^[A-Z]{3}$"
+        },
+        "examples": [
+         [
+          "DEU"
+         ],
+         [
+          "FRA",
+          "BEL"
+         ]
+        ]
+       },
+       "person_role": {
+        "type": "object",
+        "description": "Role and representation power of the authorised person within the legal entity. representation_type is mandatory; role is optional.",
+        "additionalProperties": false,
+        "properties": {
+         "representation_type": {
+          "type": "string",
+          "description": "The nature of the power of representation. SHALL be one of the standardized values defined in Section 2.8.1: 'SOLE' (single signatory has full authority) or 'JOINT' (multiple signatories required).",
+          "enum": [
+           "SOLE",
+           "JOINT"
+          ]
+         },
+         "role": {
+          "type": "string",
+          "description": "The role of the authorised person within the company (e.g., CEO, CFO, Director). Optional.",
+          "examples": [
+           "CEO",
+           "CFO",
+           "Director",
+           "Managing Director"
+          ]
+         },
+         "email": {
+          "type": "string",
+          "description": "The email of the authorised person . Optional ",
+          "examples": [
+           "CEO",
+           "CFO",
+           "Director",
+           "Managing Director"
+          ]
+         },
+         "phone": {
+          "type": "string",
+          "description": "The phone of the authorised person . Optional ",
+          "examples": [
+           "CEO",
+           "CFO",
+           "Director",
+           "Managing Director"
+          ]
+         }
+        },
+        "required": [
+         "representation_type"
+        ]
+       },
+       "residence_address": {
+        "type": "object",
+        "description": "Optional residential address of the authorised person. When present, country SHALL be a valid ISO 3166-1 alpha-3 code.",
+        "additionalProperties": false,
+        "properties": {
+         "address": {
+          "type": "string",
+          "description": "The street address where the authorised person currently resides.",
+          "examples": [
+           "Musterstraße 1"
+          ]
+         },
+         "locality": {
+          "type": "string",
+          "description": "The city where the authorised person currently resides.",
+          "examples": [
+           "Berlin"
+          ]
+         },
+         "postal_code": {
+          "type": "string",
+          "description": "The postal or ZIP code of the authorised person's address.",
+          "examples": [
+           "10115"
+          ]
+         },
+         "region": {
+          "type": "string",
+          "description": "The state, province, or region of the authorised person's address.",
+          "examples": [
+           "Berlin"
+          ]
+         },
+         "country": {
+          "type": "string",
+          "description": "ISO 3166-1 alpha-3 country code where the authorised person resides.",
+          "pattern": "^[A-Z]{3}$",
+          "examples": [
+           "DEU"
+          ]
+         }
+        }
+       },
+       "identifier": {
+        "type": "object",
+        "description": "Optional identity document details for enhanced identification of the authorised person. When present, ALL FOUR fields SHALL be provided together: document_type, document_number, issuing_country, and document_expiry_date.",
+        "additionalProperties": false,
+        "properties": {
+         "document_type": {
+          "type": "string",
+          "description": "Type of the identity document. SHALL use one of the standardized values defined in Section 2.8.2.",
+          "enum": [
+           "Passport",
+           "National identity card",
+           "Driver's license",
+           "Residence permit",
+           "Other official identity document"
+          ]
+         },
+         "document_number": {
+          "type": "string",
+          "description": "The number of the identity document (passport number, national ID number, etc.).",
+          "examples": [
+           "C01X00T47",
+           "ID-987654321"
+          ]
+         },
+         "issuing_country": {
+          "type": "string",
+          "description": "The country that issued the identity document. SHALL be a valid ISO 3166-1 alpha-3 country code.",
+          "pattern": "^[A-Z]{3}$",
+          "examples": [
+           "DEU",
+           "FRA"
+          ]
+         },
+         "document_expiry_date": {
+          "type": "string",
+          "description": "The expiration date of the identity document per ISO 8601. Format: YYYY-MM-DD.",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "examples": [
+           "2031-03-20",
+           "2029-11-15"
+          ]
+         }
+        },
+        "required": [
+         "document_type",
+         "document_number",
+         "issuing_country",
+         "document_expiry_date"
+        ]
+       }
+      },
+      "required": [
+       "natural_person",
+       "birth_place",
+       "citizenship",
+       "person_role"
+      ]
+     }
+    },
+    "trust_anchor_url": {
+     "type": "string",
+     "format": "uri",
+     "description": "URL at which a machine-readable version of the trust anchor used for verifying the AuthorisedSignatories Attestation can be found or looked up. When present, SHALL be a valid URI.",
+     "examples": [
+      "https://trust.webuildconsortium.eu/anchors/eidas-tl"
+     ]
+    }
+   },
+   "required": [
+    "attestation_legal_category",
+    "legal_entity",
+    "authorised_persons"
+   ]
+  },
+  "sd_claims": [
+   "legal_entity",
+   "authorised_persons"
+  ],
+  "refs": {},
+  "vct": "eu.we-build:authorisedsignatories:1",
+  "ecosystem": "webuild",
+  "legal_category": "EAA",
+  "rulebook_url": "https://github.com/webuild-consortium/webuild-attestation-rulebooks-catalog/tree/main/rulebooks/rb-authorised-signatories",
+  "source_schema": "vendor/webuild/schemas/authorised-signatories-sd-jwt.json",
+  "schema_version": "0.1.0"
+ },
+ {
+  "type": "BankAccountAttestation",
+  "display_name": "Bank account ownership (IBAN)",
+  "description": "A bank confirms that the company owns this account.",
+  "holder_kind": "entity",
+  "versioned": false,
+  "default_validity_days": 365,
+  "subject_schema": {
+   "type": "object",
+   "additionalProperties": true,
+   "properties": {
+    "attestation_legal_category": {
+     "type": "string",
+     "description": "The legal category of the attestation as defined by eIDAS 2. For the IBAN-OV attestation issued by the bank (ASPSP) acting as an authorized issuer, this is 'EAA'.",
+     "enum": [
+      "EAA"
+     ]
+    },
+    "schema_version": {
+     "type": "string",
+     "description": "Version of the IBAN-OV attestation schema used.",
+     "examples": [
+      "1.0",
+      "0.1.0"
+     ]
+    },
+    "bank_account": {
+     "type": "object",
+     "description": "Core details of the bank account itself (the 'what'). SHALL be individually selectively disclosable as a top-level claim.",
+     "additionalProperties": false,
+     "properties": {
+      "account_name": {
+       "type": "string",
+       "description": "Name of the account, generated by the bank or customized by the owner.",
+       "examples": [
+        "Company A Main Account"
+       ]
+      },
+      "iban": {
+       "type": "string",
+       "description": "International Bank Account Number, as defined in ISO 13616:2020. SHALL conform to the format [A-Z]{2}[0-9A-Z]{13,30}.",
+       "pattern": "^[A-Z]{2}[0-9A-Z]{13,30}$",
+       "examples": [
+        "DE89370400440532013000"
+       ]
+      },
+      "account_type": {
+       "type": "string",
+       "description": "Nature of the bank account. SHOULD use one of the standardized values defined in Section 2.8.2 (e.g. CURRENT, SAVINGS, BASIC, LOAN, OTHER).",
+       "examples": [
+        "CURRENT"
+       ]
+      },
+      "account_currency": {
+       "type": "array",
+       "description": "Currency code(s) used for the account, as defined in ISO 4217:2015. SHALL contain at least one valid ISO 4217:2015 currency code.",
+       "minItems": 1,
+       "items": {
+        "type": "string",
+        "description": "ISO 4217:2015 three-letter currency code.",
+        "pattern": "^[A-Z]{3}$"
+       },
+       "examples": [
+        [
+         "EUR"
+        ]
+       ]
+      }
+     },
+     "required": [
+      "account_name",
+      "iban",
+      "account_type",
+      "account_currency"
+     ]
+    },
+    "account_ownership": {
+     "type": "object",
+     "description": "Identifies the legal owner of the account (the 'who'). The owner is either a legal person or a natural person. Required name attributes depend on owner_type. SHALL be individually selectively disclosable as a top-level claim.",
+     "additionalProperties": false,
+     "properties": {
+      "owner_type": {
+       "type": "string",
+       "description": "Discriminator identifying whether the account owner is a legal person or a natural person. SHALL be present in all cases.",
+       "enum": [
+        "entity",
+        "person"
+       ]
+      },
+      "legal_person_identifiers": {
+       "type": "array",
+       "description": "Array of objects containing unique identification strings of the legal entity owning the account.",
+       "minItems": 1,
+       "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+         "type": {
+          "type": "string",
+          "description": "Scheme or type of the identifier used (e.g., 'EUID', 'LEI', 'TAX').",
+          "examples": [
+           "EUID",
+           "LEI",
+           "TAX"
+          ]
+         },
+         "value": {
+          "type": "string",
+          "description": "The actual identifier value.",
+          "examples": [
+           "DE-HRB-123456",
+           "529900T8BM49AURSDO55"
+          ]
+         }
+        },
+        "required": [
+         "type",
+         "value"
+        ]
+       }
+      },
+      "owner_name": {
+       "type": "string",
+       "description": "Legal name of the legal entity owning the account. Mandatory if owner_type = 'entity'. SHALL NOT be present if owner_type = 'person'.",
+       "examples": [
+        "Company A GmbH"
+       ]
+      },
+      "given_name": {
+       "type": "string",
+       "description": "Given name(s) of the natural person owning the account. Mandatory if owner_type = 'person'. SHALL NOT be present if owner_type = 'entity'.",
+       "examples": [
+        "Maria"
+       ]
+      },
+      "surname": {
+       "type": "string",
+       "description": "Surname / family name of the natural person owning the account. Mandatory if owner_type = 'person'. SHALL NOT be present if owner_type = 'entity'.",
+       "examples": [
+        "Müller"
+       ]
+      }
+     },
+     "required": [
+      "owner_type"
+     ],
+     "allOf": [
+      {
+       "if": {
+        "properties": {
+         "owner_type": {
+          "const": "entity"
+         }
+        },
+        "required": [
+         "owner_type"
+        ]
+       },
+       "then": {
+        "required": [
+         "owner_name",
+         "legal_person_identifiers"
+        ],
+        "not": {
+         "anyOf": [
+          {
+           "required": [
+            "given_name"
+           ]
+          },
+          {
+           "required": [
+            "surname"
+           ]
+          }
+         ]
+        }
+       }
+      },
+      {
+       "if": {
+        "properties": {
+         "owner_type": {
+          "const": "person"
+         }
+        },
+        "required": [
+         "owner_type"
+        ]
+       },
+       "then": {
+        "required": [
+         "given_name",
+         "surname"
+        ]
+       }
+      }
+     ]
+    },
+    "account_provider": {
+     "type": "object",
+     "description": "Describes the financial institution that issued the account and related metadata (the 'where & how'). SHALL be individually selectively disclosable as a top-level claim.",
+     "additionalProperties": false,
+     "properties": {
+      "provider_name": {
+       "type": "string",
+       "description": "Name of the financial institution providing the account.",
+       "examples": [
+        "Example Bank AG"
+       ]
+      },
+      "legal_person_identifiers": {
+       "type": "array",
+       "description": "Array of objects containing unique identification strings of the issuing financial institution.",
+       "minItems": 1,
+       "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+         "type": {
+          "type": "string",
+          "description": "Scheme or type of the identifier used (e.g., 'EUID', 'LEI', 'BIC').",
+          "examples": [
+           "EUID",
+           "LEI",
+           "BIC"
+          ]
+         },
+         "value": {
+          "type": "string",
+          "description": "The actual identifier value.",
+          "examples": [
+           "DE12121.HRB654321",
+           "DEUTDEDB"
+          ]
+         }
+        },
+        "required": [
+         "type",
+         "value"
+        ]
+       }
+      },
+      "provider_country": {
+       "type": "string",
+       "description": "Alpha-3 country code, as defined in ISO 3166-1, of the provider country or territory. SHALL be a valid ISO 3166-1 alpha-3 country code.",
+       "pattern": "^[A-Z]{3}$",
+       "examples": [
+        "DEU"
+       ]
+      },
+      "bic_swift": {
+       "type": "string",
+       "description": "International code (BIC or SWIFT code), as defined in ISO 9362, of the financial institution. SHALL conform to the ISO 9362:2022 format [A-Z]{6}[A-Z0-9]{2}([A-Z0-9]{3})?.",
+       "pattern": "^[A-Z]{6}[A-Z0-9]{2}([A-Z0-9]{3})?$",
+       "examples": [
+        "DEUTDEDB"
+       ]
+      },
+      "national_bank_code": {
+       "type": "string",
+       "description": "Country-specific code for internal routing within a specific country's clearing system. Optional attribute.",
+       "examples": [
+        "37040044"
+       ]
+      },
+      "nace_code": {
+       "type": "string",
+       "description": "NACE code for activity specification (e.g. 64.19). Optional attribute.",
+       "examples": [
+        "64.19"
+       ]
+      },
+      "clearing_number": {
+       "type": "string",
+       "description": "Clearing number for identification of the financial institution, used only in some countries. Optional attribute.",
+       "examples": [
+        "37040044"
+       ]
+      }
+     },
+     "required": [
+      "provider_name",
+      "provider_country",
+      "bic_swift"
+     ]
+    },
+    "trust_anchor_url": {
+     "type": "string",
+     "format": "uri",
+     "description": "URL at which a machine-readable version of the trust anchor used for verifying the IBAN-OV attestation can be found or looked up.",
+     "examples": [
+      "https://trust.webuildconsortium.eu/anchors/qtsp/eidas-tl"
+     ]
+    }
+   },
+   "required": [
+    "attestation_legal_category",
+    "bank_account",
+    "account_ownership",
+    "account_provider"
+   ]
+  },
+  "sd_claims": [
+   "bank_account",
+   "account_ownership",
+   "account_provider"
+  ],
+  "refs": {},
+  "vct": "eu.we-build:iban-ov:1",
+  "ecosystem": "webuild",
+  "legal_category": "EAA",
+  "rulebook_url": "https://github.com/webuild-consortium/webuild-attestation-rulebooks-catalog/tree/main/rulebooks/rb-iban-ov",
+  "source_schema": "vendor/webuild/schemas/iban-ov-sd-jwt.json",
+  "schema_version": "0.1.0"
+ },
+ {
+  "type": "UBOAttestation",
+  "display_name": "Ultimate beneficial owners (WE BUILD)",
+  "description": "The people who ultimately own or control the company.",
+  "holder_kind": "entity",
+  "versioned": false,
+  "default_validity_days": 365,
+  "subject_schema": {
+   "type": "object",
+   "additionalProperties": true,
+   "properties": {
+    "attestation_legal_category": {
+     "type": "string",
+     "enum": [
+      "EAA",
+      "QEAA"
+     ]
+    },
+    "schema_version": {
+     "type": "string",
+     "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "trust_anchor_url": {
+     "type": "string",
+     "format": "uri"
+    },
+    "ubo": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "$ref": "#/$defs/UBOEntry"
+     }
+    }
+   },
+   "required": [
+    "attestation_legal_category",
+    "ubo"
+   ],
+   "$defs": {
+    "UBOEntry": {
+     "type": "object",
+     "title": "UBOEntry",
+     "required": [
+      "jurisdiction",
+      "person",
+      "birth_place",
+      "citizenship",
+      "residential_address",
+      "person_identifier",
+      "justification",
+      "effective_date",
+      "source"
+     ],
+     "properties": {
+      "jurisdiction": {
+       "type": "string",
+       "pattern": "^[A-Z]{2}$"
+      },
+      "person": {
+       "$ref": "#/$defs/Person"
+      },
+      "birth_place": {
+       "$ref": "#/$defs/BirthPlace"
+      },
+      "citizenship": {
+       "type": "array",
+       "minItems": 1,
+       "items": {
+        "type": "string",
+        "pattern": "^[A-Z]{2}$"
+       }
+      },
+      "residential_address": {
+       "$ref": "#/$defs/Address"
+      },
+      "contact_address": {
+       "$ref": "#/$defs/Address"
+      },
+      "person_identifier": {
+       "$ref": "#/$defs/PersonIdentifier"
+      },
+      "person_unique_identifier": {
+       "$ref": "#/$defs/PersonUniqueIdentifier"
+      },
+      "justification": {
+       "$ref": "#/$defs/Justification"
+      },
+      "effective_date": {
+       "type": "string",
+       "format": "date"
+      },
+      "source": {
+       "type": "array",
+       "minItems": 1,
+       "items": {
+        "$ref": "#/$defs/Source"
+       }
+      }
+     }
+    },
+    "Person": {
+     "type": "object",
+     "title": "Person",
+     "required": [
+      "first_name",
+      "surname",
+      "birth_date"
+     ],
+     "properties": {
+      "first_name": {
+       "type": "string",
+       "minLength": 1
+      },
+      "surname": {
+       "type": "string",
+       "minLength": 1
+      },
+      "birth_date": {
+       "type": "string",
+       "format": "date"
+      }
+     }
+    },
+    "BirthPlace": {
+     "type": "object",
+     "title": "BirthPlace",
+     "required": [
+      "locality",
+      "country"
+     ],
+     "properties": {
+      "locality": {
+       "type": "string",
+       "minLength": 1
+      },
+      "country": {
+       "type": "string",
+       "pattern": "^[A-Z]{2}$"
+      },
+      "region": {
+       "type": "string",
+       "minLength": 1
+      }
+     }
+    },
+    "Address": {
+     "type": "object",
+     "title": "Address",
+     "required": [
+      "street",
+      "house_number",
+      "locality",
+      "region",
+      "postal_code",
+      "country"
+     ],
+     "properties": {
+      "street": {
+       "type": "string",
+       "minLength": 1
+      },
+      "house_number": {
+       "type": "string",
+       "minLength": 1
+      },
+      "locality": {
+       "type": "string",
+       "minLength": 1
+      },
+      "region": {
+       "type": "string",
+       "minLength": 1
+      },
+      "postal_code": {
+       "type": "string",
+       "minLength": 1
+      },
+      "country": {
+       "type": "string",
+       "pattern": "^[A-Z]{2}$"
+      }
+     }
+    },
+    "PersonIdentifier": {
+     "type": "object",
+     "title": "PersonIdentifier",
+     "required": [
+      "document_type",
+      "document_number",
+      "issuing_country",
+      "expiry_date"
+     ],
+     "properties": {
+      "document_type": {
+       "type": "string",
+       "enum": [
+        "PASSPORT",
+        "NATIONAL_ID",
+        "RESIDENCE_PERMIT",
+        "DRIVING_LICENSE",
+        "OTHER"
+       ]
+      },
+      "document_number": {
+       "type": "string",
+       "minLength": 1
+      },
+      "issuing_country": {
+       "type": "string",
+       "pattern": "^[A-Z]{2}$"
+      },
+      "expiry_date": {
+       "type": "string",
+       "format": "date"
+      }
+     }
+    },
+    "PersonUniqueIdentifier": {
+     "type": "object",
+     "title": "PersonUniqueIdentifier",
+     "properties": {
+      "identifier_unique": {
+       "type": "string",
+       "minLength": 1
+      },
+      "identifier_issuing_authority": {
+       "type": "string",
+       "minLength": 1
+      }
+     }
+    },
+    "Justification": {
+     "type": "object",
+     "title": "Justification",
+     "required": [
+      "threshold_met",
+      "ownership_percentage",
+      "voting_rights_percentage"
+     ],
+     "properties": {
+      "threshold_met": {
+       "type": "array",
+       "minItems": 1,
+       "items": {
+        "type": "string",
+        "enum": [
+         "ownership_25_plus",
+         "ownership_direct",
+         "ownership_indirect",
+         "control_voting_25_plus",
+         "control_voting_direct",
+         "control_voting_indirect",
+         "control_management",
+         "control_veto",
+         "control_contractual",
+         "control_family_relationships",
+         "control_acting_in_concert",
+         "control_nominee",
+         "control_other_means",
+         "arrangement_settlor",
+         "arrangement_trustee",
+         "arrangement_beneficiary",
+         "arrangement_protector",
+         "arrangement_object_of_power",
+         "arrangement_default_taker",
+         "arrangement_other_control"
+        ]
+       }
+      },
+      "ownership_percentage": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 100
+      },
+      "voting_rights_percentage": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 100
+      },
+      "control_details": {
+       "type": "string",
+       "minLength": 1
+      }
+     }
+    },
+    "Source": {
+     "type": "object",
+     "title": "Source",
+     "required": [
+      "id",
+      "type"
+     ],
+     "properties": {
+      "id": {
+       "type": "string",
+       "minLength": 1
+      },
+      "type": {
+       "type": "string",
+       "enum": [
+        "ShareRegister",
+        "CommercialRegister",
+        "TransparencyRegister",
+        "TrustDeed",
+        "ShareholderAgreement",
+        "ArticlesOfAssociation",
+        "GovernanceChart",
+        "AMLOfficerDeclaration",
+        "NotarialDeed",
+        "Other"
+       ]
+      },
+      "url": {
+       "type": "string",
+       "format": "uri"
+      },
+      "data": {
+       "type": "string",
+       "contentEncoding": "base64"
+      }
+     }
+    }
+   }
+  },
+  "sd_claims": [
+   "ubo"
+  ],
+  "refs": {},
+  "vct": "eu.we-build:ubo:1",
+  "ecosystem": "webuild",
+  "legal_category": "EAA",
+  "rulebook_url": "https://github.com/webuild-consortium/webuild-attestation-rulebooks-catalog/tree/main/rulebooks/rb-ubo",
+  "source_schema": "vendor/webuild/schemas/ubo-sd-jwt.json",
+  "schema_version": null
+ },
+ {
+  "type": "OwnershipAttestation",
+  "display_name": "Ownership (WE BUILD)",
+  "description": "Who owns the company.",
+  "holder_kind": "entity",
+  "versioned": false,
+  "default_validity_days": 365,
+  "subject_schema": {
+   "type": "object",
+   "additionalProperties": true,
+   "properties": {
+    "issuing_entity": {
+     "type": "string"
+    },
+    "attestation_legal_category": {
+     "type": "string",
+     "enum": [
+      "EAA",
+      "QEAA"
+     ]
+    },
+    "schema_version": {
+     "type": "string",
+     "example": "0.9.0"
+    },
+    "trust_anchor_url": {
+     "type": "string",
+     "format": "uri"
+    },
+    "owner": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "$ref": "#/$defs/Owner"
+     }
+    }
+   },
+   "required": [
+    "attestation_legal_category",
+    "owner"
+   ],
+   "$defs": {
+    "Owner": {
+     "type": "object",
+     "title": "Owner",
+     "required": [
+      "type",
+      "jurisdiction",
+      "address",
+      "interests",
+      "effective_date",
+      "evidence"
+     ],
+     "properties": {
+      "type": {
+       "type": "string",
+       "enum": [
+        "Person",
+        "Entity"
+       ]
+      },
+      "jurisdiction": {
+       "type": "string",
+       "pattern": "^[A-Z]{2}$"
+      },
+      "person": {
+       "$ref": "#/$defs/Person"
+      },
+      "entity": {
+       "$ref": "#/$defs/Entity"
+      },
+      "address": {
+       "$ref": "#/$defs/Address"
+      },
+      "interests": {
+       "$ref": "#/$defs/Interests"
+      },
+      "effective_date": {
+       "type": "string",
+       "format": "date",
+       "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+      },
+      "evidence": {
+       "type": "array",
+       "minItems": 1,
+       "items": {
+        "$ref": "#/$defs/Evidence"
+       }
+      }
+     },
+     "if": {
+      "properties": {
+       "type": {
+        "const": "Person"
+       }
+      }
+     },
+     "then": {
+      "required": [
+       "person"
+      ]
+     },
+     "else": {
+      "required": [
+       "entity"
+      ]
+     },
+     "additionalProperties": false
+    },
+    "Person": {
+     "type": "object",
+     "title": "Person",
+     "required": [
+      "first_name",
+      "surname",
+      "birth_date"
+     ],
+     "properties": {
+      "first_name": {
+       "type": "string",
+       "minLength": 1
+      },
+      "surname": {
+       "type": "string",
+       "minLength": 1
+      },
+      "birth_date": {
+       "type": "string",
+       "format": "date",
+       "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+      }
+     },
+     "additionalProperties": false
+    },
+    "Entity": {
+     "type": "object",
+     "title": "Entity",
+     "required": [
+      "category",
+      "name",
+      "identifier",
+      "jurisdiction",
+      "form"
+     ],
+     "properties": {
+      "category": {
+       "type": "string",
+       "enum": [
+        "legal_entity",
+        "legal_arrangement"
+       ]
+      },
+      "name": {
+       "type": "string",
+       "minLength": 1
+      },
+      "identifier": {
+       "$ref": "#/$defs/EntityIdentifier"
+      },
+      "jurisdiction": {
+       "type": "string",
+       "pattern": "^[A-Z]{2}$"
+      },
+      "legal_form": {
+       "type": "string"
+      },
+      "form": {
+       "type": "string",
+       "enum": [
+        "private_company",
+        "public_company",
+        "partnership",
+        "limited_partnership",
+        "trust",
+        "foundation",
+        "cooperative",
+        "state_owned_enterprise",
+        "other"
+       ]
+      },
+      "subtype_info": {
+       "$ref": "#/$defs/SubtypeInfo"
+      }
+     },
+     "if": {
+      "anyOf": [
+       {
+        "properties": {
+         "category": {
+          "const": "legal_arrangement"
+         }
+        }
+       },
+       {
+        "properties": {
+         "form": {
+          "const": "trust"
+         }
+        }
+       }
+      ]
+     },
+     "then": {
+      "required": [
+       "subtype_info"
+      ]
+     },
+     "additionalProperties": false
+    },
+    "EntityIdentifier": {
+     "type": "object",
+     "title": "EntityIdentifier",
+     "properties": {
+      "euid": {
+       "type": "string",
+       "minLength": 1
+      },
+      "lei": {
+       "type": "string",
+       "minLength": 20,
+       "maxLength": 20
+      },
+      "tax": {
+       "type": "string",
+       "minLength": 1
+      },
+      "other": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "anyOf": [
+      {
+       "required": [
+        "euid"
+       ]
+      },
+      {
+       "required": [
+        "lei"
+       ]
+      },
+      {
+       "required": [
+        "tax"
+       ]
+      },
+      {
+       "required": [
+        "other"
+       ]
+      }
+     ],
+     "additionalProperties": false
+    },
+    "SubtypeInfo": {
+     "type": "object",
+     "title": "SubtypeInfo",
+     "required": [
+      "settlement",
+      "purpose",
+      "assets"
+     ],
+     "properties": {
+      "settlement": {
+       "type": "string",
+       "minLength": 1
+      },
+      "purpose": {
+       "type": "string",
+       "minLength": 1
+      },
+      "assets": {
+       "type": "string",
+       "minLength": 1
+      },
+      "reason_for_registration": {
+       "type": "string"
+      }
+     },
+     "additionalProperties": false
+    },
+    "Address": {
+     "type": "object",
+     "title": "Address",
+     "required": [
+      "street",
+      "house_number",
+      "locality",
+      "region",
+      "postal_code",
+      "country"
+     ],
+     "properties": {
+      "street": {
+       "type": "string",
+       "minLength": 1
+      },
+      "house_number": {
+       "type": "string",
+       "minLength": 1
+      },
+      "locality": {
+       "type": "string",
+       "minLength": 1
+      },
+      "region": {
+       "type": "string",
+       "minLength": 1
+      },
+      "postal_code": {
+       "type": "string",
+       "minLength": 1
+      },
+      "country": {
+       "type": "string",
+       "pattern": "^[A-Z]{2}$"
+      }
+     },
+     "additionalProperties": false
+    },
+    "Interests": {
+     "type": "object",
+     "title": "Interests",
+     "required": [
+      "type",
+      "level",
+      "percentage",
+      "quantity",
+      "rights"
+     ],
+     "properties": {
+      "type": {
+       "type": "array",
+       "minItems": 1,
+       "items": {
+        "type": "string",
+        "enum": [
+         "shareholding",
+         "nomineeShareholding",
+         "votingRights",
+         "appointmentOfBoard",
+         "otherInfluenceOrControl",
+         "seniorManagingOfficial",
+         "settlor",
+         "trustee",
+         "protector",
+         "beneficiaryOfLegalArrangement",
+         "rightsGrantedByContract",
+         "conditionalRightsGrantedByContract",
+         "economicBeneficiary",
+         "controlViaCompanyRulesOrArticles",
+         "controlByLegalFramework"
+        ]
+       }
+      },
+      "level": {
+       "type": "string",
+       "enum": [
+        "direct",
+        "indirect",
+        "joint",
+        "unknown"
+       ]
+      },
+      "percentage": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 100
+      },
+      "quantity": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "description": {
+       "type": "string"
+      },
+      "class": {
+       "type": "string",
+       "enum": [
+        "ordinary",
+        "preferred",
+        "dual-class",
+        "other"
+       ]
+      },
+      "rights": {
+       "type": "array",
+       "minItems": 1,
+       "items": {
+        "type": "string",
+        "enum": [
+         "dividend_rights",
+         "liquidation_rights"
+        ]
+       }
+      }
+     },
+     "additionalProperties": false
+    },
+    "Evidence": {
+     "type": "object",
+     "title": "Evidence",
+     "required": [
+      "id",
+      "type"
+     ],
+     "properties": {
+      "id": {
+       "type": "string",
+       "minLength": 1
+      },
+      "type": {
+       "type": "string",
+       "enum": [
+        "officialRegister",
+        "selfDeclaration",
+        "thirdPartyVerification",
+        "trustDeed",
+        "shareholderAgreement",
+        "articlesOfAssociation",
+        "governanceChart"
+       ]
+      },
+      "url": {
+       "type": "string",
+       "format": "uri"
+      },
+      "data": {
+       "type": "string",
+       "contentEncoding": "base64"
+      }
+     },
+     "additionalProperties": false
+    }
+   }
+  },
+  "sd_claims": [
+   "owner"
+  ],
+  "refs": {},
+  "vct": "eu.we-build:ownership:1",
+  "ecosystem": "webuild",
+  "legal_category": "EAA",
+  "rulebook_url": "https://github.com/webuild-consortium/webuild-attestation-rulebooks-catalog/tree/main/rulebooks/rb-ownership",
+  "source_schema": "vendor/webuild/schemas/ownership-sd-jwt.json",
+  "schema_version": null
+ },
+ {
+  "type": "ControlAttestation",
+  "display_name": "Control (WE BUILD)",
+  "description": "Who controls the company.",
+  "holder_kind": "entity",
+  "versioned": false,
+  "default_validity_days": 365,
+  "subject_schema": {
+   "type": "object",
+   "additionalProperties": true,
+   "properties": {
+    "attestation_legal_category": {
+     "type": "string",
+     "enum": [
+      "EAA",
+      "QEAA"
+     ],
+     "description": "Legal category of this attestation per eIDAS 2. SHALL be 'EAA' (self-issued) or 'QEAA' (issued by a QTSP or authorised competent body). NOT selectively disclosable."
+    },
+    "schema_version": {
+     "type": "string",
+     "description": "Version of the schema used for this attestation.",
+     "minLength": 1,
+     "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "trust_anchor_url": {
+     "type": "string",
+     "format": "uri",
+     "description": "URL where the trust anchor for verifying this attestation can be retrieved.",
+     "minLength": 1
+    },
+    "controller": {
+     "type": "array",
+     "description": "Array of Controller entries. SHALL contain at least one entry. At least one entry SHALL be of type 'Person' to satisfy AML requirements.",
+     "minItems": 1,
+     "items": {
+      "$ref": "#/$defs/Controller"
+     }
+    }
+   },
+   "required": [
+    "attestation_legal_category",
+    "controller"
+   ],
+   "$defs": {
+    "Controller": {
+     "type": "object",
+     "title": "Controller",
+     "description": "A single Controller entry representing a natural person, legal entity, or legal arrangement that exercises direct or indirect control over the subject legal entity.",
+     "required": [
+      "type",
+      "jurisdiction",
+      "address",
+      "controls",
+      "effective_date",
+      "evidence"
+     ],
+     "properties": {
+      "type": {
+       "type": "string",
+       "description": "Discriminator field determining which sub-object (person or entity) is present. SHALL be 'Person' or 'Entity'.",
+       "enum": [
+        "Person",
+        "Entity"
+       ]
+      },
+      "jurisdiction": {
+       "type": "string",
+       "description": "Country of legal relevance for this controller entry. SHALL be a valid ISO 3166-1 alpha-2 country code.",
+       "pattern": "^[A-Z]{2}$",
+       "minLength": 2,
+       "maxLength": 2
+      },
+      "person": {
+       "$ref": "#/$defs/Person",
+       "description": "Personal identity attributes. SHALL be present when type = 'Person'. SHALL be absent when type = 'Entity'."
+      },
+      "entity": {
+       "$ref": "#/$defs/Entity",
+       "description": "Legal entity or legal arrangement attributes. SHALL be present when type = 'Entity'. SHALL be absent when type = 'Person'."
+      },
+      "address": {
+       "$ref": "#/$defs/Address",
+       "description": "Address of the controller — residential for Person, registered for Entity."
+      },
+      "controls": {
+       "$ref": "#/$defs/Controls",
+       "description": "Object describing how control is exercised by this controller."
+      },
+      "effective_date": {
+       "type": "string",
+       "description": "Date when this control relationship became legally effective. SHALL be a valid ISO 8601 date (YYYY-MM-DD).",
+       "format": "date",
+       "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+      },
+      "evidence": {
+       "type": "array",
+       "description": "Supporting evidence substantiating the declared control. SHALL contain at least one entry.",
+       "minItems": 1,
+       "items": {
+        "$ref": "#/$defs/Evidence"
+       }
+      }
+     },
+     "additionalProperties": false,
+     "if": {
+      "properties": {
+       "type": {
+        "const": "Person"
+       }
+      }
+     },
+     "then": {
+      "required": [
+       "person"
+      ]
+     },
+     "else": {
+      "required": [
+       "entity"
+      ]
+     }
+    },
+    "Person": {
+     "type": "object",
+     "title": "Person",
+     "description": "Personal identity attributes of the natural person exercising control.",
+     "required": [
+      "first_name",
+      "surname"
+     ],
+     "properties": {
+      "first_name": {
+       "type": "string",
+       "description": "First name(s) of the natural person, including middle names where applicable. SHALL be non-empty.",
+       "minLength": 1
+      },
+      "surname": {
+       "type": "string",
+       "description": "Surname(s) or family name(s) of the natural person. SHALL be non-empty.",
+       "minLength": 1
+      },
+      "birth_date": {
+       "type": "string",
+       "description": "Date of birth of the natural person. SHALL be a valid ISO 8601 date (YYYY-MM-DD) in the past. Optional but SHOULD be included where available.",
+       "format": "date",
+       "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+      }
+     },
+     "additionalProperties": false
+    },
+    "Entity": {
+     "type": "object",
+     "title": "Entity",
+     "description": "Legal entity or legal arrangement exercising control. Further classified by category field.",
+     "required": [
+      "category",
+      "name",
+      "identifier",
+      "jurisdiction",
+      "legal_form",
+      "form"
+     ],
+     "properties": {
+      "category": {
+       "type": "string",
+       "description": "Classification of the entity controller. SHALL be 'legal_entity' or 'legal_arrangement'.",
+       "enum": [
+        "legal_entity",
+        "legal_arrangement"
+       ]
+      },
+      "name": {
+       "type": "string",
+       "description": "Complete official registered name of the entity or legal arrangement. SHALL be non-empty.",
+       "minLength": 1
+      },
+      "identifier": {
+       "$ref": "#/$defs/EntityIdentifier",
+       "description": "Formal identifiers for the entity. At least one sub-field (euid, lei, tax, or other) SHALL be present."
+      },
+      "jurisdiction": {
+       "type": "string",
+       "description": "ISO 3166-1 alpha-2 jurisdiction in which the entity is registered or legally domiciled. SHALL be non-empty.",
+       "pattern": "^[A-Z]{2}$",
+       "minLength": 2,
+       "maxLength": 2
+      },
+      "legal_form": {
+       "type": "string",
+       "description": "Legal form of the entity."
+      },
+      "form": {
+       "type": "string",
+       "description": "Legal form of the entity. SHALL use values from Section 2.8.6.",
+       "enum": [
+        "private_company",
+        "public_company",
+        "partnership",
+        "limited_partnership",
+        "trust",
+        "foundation",
+        "cooperative",
+        "state_owned_enterprise",
+        "other"
+       ]
+      },
+      "subtype_info": {
+       "$ref": "#/$defs/SubtypeInfo",
+       "description": "Additional information mandatory when category = 'legal_arrangement' or form = 'trust'."
+      }
+     },
+     "additionalProperties": false,
+     "if": {
+      "anyOf": [
+       {
+        "properties": {
+         "category": {
+          "const": "legal_arrangement"
+         }
+        }
+       },
+       {
+        "properties": {
+         "form": {
+          "const": "trust"
+         }
+        }
+       }
+      ]
+     },
+     "then": {
+      "required": [
+       "subtype_info"
+      ]
+     }
+    },
+    "EntityIdentifier": {
+     "type": "object",
+     "title": "EntityIdentifier",
+     "description": "Formal identifiers for a legal entity or legal arrangement. At least one sub-field SHALL be present.",
+     "properties": {
+      "euid": {
+       "type": "string",
+       "description": "European Unique Identifier per Directive (EU) 2017/1132. Optional.",
+       "minLength": 1
+      },
+      "lei": {
+       "type": "string",
+       "description": "Legal Entity Identifier per ISO 17442. 20-character alphanumeric code. Optional.",
+       "pattern": "^[A-Z0-9]{18}[0-9]{2}$",
+       "minLength": 20,
+       "maxLength": 20
+      },
+      "tax": {
+       "type": "string",
+       "description": "National tax or registration number. Optional.",
+       "minLength": 1
+      },
+      "other": {
+       "type": "string",
+       "description": "Any other applicable legal identifier. Optional.",
+       "minLength": 1
+      }
+     },
+     "additionalProperties": false,
+     "minProperties": 1
+    },
+    "SubtypeInfo": {
+     "type": "object",
+     "title": "SubtypeInfo",
+     "description": "Additional mandatory attributes for legal arrangements (trusts, foundations, etc.). Required when entity.category = 'legal_arrangement' or entity.form = 'trust'.",
+     "required": [
+      "settlement",
+      "purpose",
+      "assets"
+     ],
+     "properties": {
+      "settlement": {
+       "type": "string",
+       "description": "The instrument or document establishing the legal arrangement (e.g., trust deed reference or description). SHALL be non-empty.",
+       "minLength": 1
+      },
+      "purpose": {
+       "type": "string",
+       "description": "The declared purpose of the legal arrangement. SHALL be non-empty.",
+       "minLength": 1
+      },
+      "assets": {
+       "type": "string",
+       "description": "Description of assets held within the legal arrangement. SHALL be non-empty.",
+       "minLength": 1
+      },
+      "reason_for_registration": {
+       "type": "string",
+       "description": "The reason the legal arrangement was formally registered. Optional.",
+       "minLength": 1
+      }
+     },
+     "additionalProperties": false
+    },
+    "Address": {
+     "type": "object",
+     "title": "Address",
+     "description": "Physical address of the controller — residential for Person, registered office for Entity.",
+     "required": [
+      "street",
+      "house_number",
+      "locality",
+      "region",
+      "postal_code",
+      "country"
+     ],
+     "properties": {
+      "street": {
+       "type": "string",
+       "description": "Street name of the address. SHALL be non-empty.",
+       "minLength": 1
+      },
+      "house_number": {
+       "type": "string",
+       "description": "House or building number of the address. SHALL be non-empty.",
+       "minLength": 1
+      },
+      "locality": {
+       "type": "string",
+       "description": "City or locality of the address. SHALL be non-empty.",
+       "minLength": 1
+      },
+      "region": {
+       "type": "string",
+       "description": "State, province, or region of the address. SHALL be non-empty.",
+       "minLength": 1
+      },
+      "postal_code": {
+       "type": "string",
+       "description": "Postal or ZIP code of the address. SHALL be non-empty.",
+       "minLength": 1
+      },
+      "country": {
+       "type": "string",
+       "description": "Country of the address. SHALL be a valid ISO 3166-1 alpha-2 country code.",
+       "pattern": "^[A-Z]{2}$",
+       "minLength": 2,
+       "maxLength": 2
+      }
+     },
+     "additionalProperties": false
+    },
+    "Controls": {
+     "type": "object",
+     "title": "Controls",
+     "description": "Object describing how and to what degree the controller exercises control over the subject entity.",
+     "required": [
+      "type",
+      "level",
+      "basis",
+      "rights",
+      "voting_percentage"
+     ],
+     "properties": {
+      "type": {
+       "type": "array",
+       "description": "Array of control mechanism types. SHALL contain at least one value from Section 2.8.3. Multiple values MAY be present.",
+       "minItems": 1,
+       "items": {
+        "type": "string",
+        "enum": [
+         "voting_rights",
+         "appointment_rights",
+         "agreements",
+         "dominance",
+         "other_means_of_control",
+         "board",
+         "veto",
+         "contractual",
+         "nominee",
+         "profit_distribution"
+        ],
+        "description": "A single control mechanism type code from Section 2.8.3."
+       },
+       "uniqueItems": true
+      },
+      "level": {
+       "type": "string",
+       "description": "How the control is held. SHALL be one of: 'direct', 'indirect', 'joint', or 'unknown' as defined in Section 2.8.2.",
+       "enum": [
+        "direct",
+        "indirect",
+        "joint",
+        "unknown"
+       ]
+      },
+      "basis": {
+       "type": "string",
+       "description": "Legal or structural basis for the control. SHALL use values from Section 2.8.4.",
+       "enum": [
+        "corporate_position",
+        "shareholding",
+        "contractual",
+        "legal_framework",
+        "trust_arrangement",
+        "other"
+       ]
+      },
+      "voting_percentage": {
+       "type": [
+        "number"
+       ],
+       "description": "Percentage of voting rights held by the controller (0–100). Optional.",
+       "minimum": 0,
+       "maximum": 100
+      },
+      "appointment_rights": {
+       "type": "string",
+       "description": "Free text details on appointment rights held by the controller. Optional.",
+       "minLength": 1
+      },
+      "other_details": {
+       "type": "string",
+       "description": "Free text for other control mechanisms not captured by structured fields. Optional.",
+       "minLength": 1
+      },
+      "rights": {
+       "type": "array",
+       "description": "Array of economic rights associated with the control. SHALL contain at least one value from Section 2.8.5.",
+       "minItems": 1,
+       "items": {
+        "type": "string",
+        "enum": [
+         "dividend_rights",
+         "liquidation_rights"
+        ],
+        "description": "An economic rights code from Section 2.8.5."
+       },
+       "uniqueItems": true
+      }
+     },
+     "additionalProperties": false
+    },
+    "Evidence": {
+     "type": "object",
+     "title": "Evidence",
+     "description": "Supporting evidence substantiating the declared control relationship. At least one entry SHALL be present per Controller.",
+     "required": [
+      "id",
+      "type"
+     ],
+     "properties": {
+      "id": {
+       "type": "string",
+       "description": "Unique identifier, URI, or URN of the source or evidence document. SHALL be non-empty.",
+       "minLength": 1
+      },
+      "type": {
+       "type": "string",
+       "description": "Type of evidence document. SHALL use a value from Section 2.8.9.",
+       "enum": [
+        "officialRegister",
+        "selfDeclaration",
+        "thirdPartyVerification",
+        "trustDeed",
+        "shareholderAgreement",
+        "articlesOfAssociation",
+        "governanceChart"
+       ]
+      },
+      "url": {
+       "type": "string",
+       "format": "uri",
+       "description": "URI reference to the publicly accessible source or evidence document. Optional.",
+       "minLength": 1
+      },
+      "data": {
+       "type": "string",
+       "description": "Base64-encoded source document. SHALL be provided if url is absent or not publicly accessible.",
+       "contentEncoding": "base64",
+       "minLength": 1
+      }
+     },
+     "additionalProperties": false
+    }
+   }
+  },
+  "sd_claims": [
+   "controller"
+  ],
+  "refs": {},
+  "vct": "eu.we-build:control:1",
+  "ecosystem": "webuild",
+  "legal_category": "EAA",
+  "rulebook_url": "https://github.com/webuild-consortium/webuild-attestation-rulebooks-catalog/tree/main/rulebooks/rb-control",
+  "source_schema": "vendor/webuild/schemas/control-sd-jwt.json",
+  "schema_version": null
+ },
+ {
+  "type": "ESGCertificateAttestation",
+  "display_name": "ESG certificate (WE BUILD)",
+  "description": "An environmental, social or governance certificate (for example EMAS or ISO 14001).",
+  "holder_kind": "entity",
+  "versioned": false,
+  "default_validity_days": 365,
+  "subject_schema": {
+   "type": "object",
+   "additionalProperties": true,
+   "properties": {
+    "attestation_legal_category": {
+     "type": "string",
+     "enum": [
+      "EAA",
+      "QEAA"
+     ]
+    },
+    "schema_version": {
+     "type": "string"
+    },
+    "trust_anchor_url": {
+     "type": "string",
+     "format": "uri"
+    },
+    "type": {
+     "type": "string",
+     "description": "Type of the certificate (e.g., ISO 9001)."
+    },
+    "version": {
+     "type": "string",
+     "description": "Version of the certificate standard (e.g., '2015')."
+    },
+    "registration_number": {
+     "type": "string",
+     "description": "Registration number from the certificate."
+    },
+    "registration_initial_date": {
+     "type": "string",
+     "format": "date",
+     "description": "Valid-from date of the certificate (YYYY-MM-DD)."
+    },
+    "registration_expiration_date": {
+     "type": "string",
+     "format": "date",
+     "description": "Valid-until date of the certificate (YYYY-MM-DD)."
+    },
+    "legal_entity": {
+     "type": "object",
+     "properties": {
+      "legal_person": {
+       "type": "object",
+       "properties": {
+        "legal_person_name": {
+         "type": "string"
+        },
+        "legal_form_type": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "legal_person_name",
+        "legal_form_type"
+       ]
+      },
+      "identifier": {
+       "type": "object",
+       "description": "At least one identifier is required.",
+       "properties": {
+        "euid": {
+         "type": "string"
+        },
+        "lei": {
+         "type": "string"
+        },
+        "tax": {
+         "type": "string"
+        },
+        "gln": {
+         "type": "string"
+        },
+        "duns": {
+         "type": "string"
+        },
+        "eori": {
+         "type": "string"
+        },
+        "bpnl": {
+         "type": "string"
+        },
+        "siren": {
+         "type": "string"
+        }
+       }
+      },
+      "address": {
+       "type": "object",
+       "properties": {
+        "street": {
+         "type": "string"
+        },
+        "house_number": {
+         "type": "string"
+        },
+        "locality": {
+         "type": "string"
+        },
+        "region": {
+         "type": "string"
+        },
+        "postal_code": {
+         "type": "string"
+        },
+        "country": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "street",
+        "house_number",
+        "locality",
+        "postal_code",
+        "country"
+       ]
+      }
+     },
+     "required": [
+      "legal_person",
+      "identifier",
+      "address"
+     ]
+    },
+    "scope": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "object",
+      "properties": {
+       "legal_entity_name": {
+        "type": "string"
+       },
+       "legal_entity_identifier": {
+        "type": "object",
+        "description": "At least one identifier required.",
+        "properties": {
+         "euid": {
+          "type": "string"
+         },
+         "lei": {
+          "type": "string"
+         },
+         "tax": {
+          "type": "string"
+         },
+         "gln": {
+          "type": "string"
+         },
+         "duns": {
+          "type": "string"
+         },
+         "eori": {
+          "type": "string"
+         },
+         "bpnl": {
+          "type": "string"
+         },
+         "siren": {
+          "type": "string"
+         }
+        }
+       },
+       "site_identifier": {
+        "type": "string",
+        "format": "uuid"
+       },
+       "site_address": {
+        "type": "object",
+        "properties": {
+         "street": {
+          "type": "string"
+         },
+         "house_number": {
+          "type": "string"
+         },
+         "locality": {
+          "type": "string"
+         },
+         "region": {
+          "type": "string"
+         },
+         "postal_code": {
+          "type": "string"
+         },
+         "country": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "street",
+         "house_number",
+         "locality",
+         "postal_code",
+         "country"
+        ]
+       },
+       "scope_description": {
+        "type": "string"
+       },
+       "certified_site": {
+        "type": "boolean"
+       }
+      },
+      "required": [
+       "legal_entity_name",
+       "legal_entity_identifier",
+       "site_address",
+       "scope_description",
+       "certified_site"
+      ]
+     }
+    },
+    "evidence": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "type": "string"
+      },
+      "type": {
+       "type": "string"
+      },
+      "url": {
+       "type": "string",
+       "format": "uri"
+      },
+      "data": {
+       "type": "string",
+       "contentEncoding": "base64"
+      }
+     },
+     "required": [
+      "id",
+      "type"
+     ]
+    }
+   },
+   "required": [
+    "attestation_legal_category",
+    "type",
+    "version",
+    "registration_number",
+    "registration_initial_date",
+    "registration_expiration_date",
+    "legal_entity",
+    "scope",
+    "evidence"
+   ]
+  },
+  "sd_claims": [
+   "type",
+   "version",
+   "registration_number",
+   "registration_initial_date",
+   "registration_expiration_date",
+   "legal_entity",
+   "scope",
+   "evidence"
+  ],
+  "refs": {},
+  "vct": "eu.we-build:esgcertificate:1",
+  "ecosystem": "webuild",
+  "legal_category": "EAA",
+  "rulebook_url": "https://github.com/webuild-consortium/webuild-attestation-rulebooks-catalog/tree/main/rulebooks/rb-esg",
+  "source_schema": "vendor/webuild/schemas/esg-certificate-sd-jwt.json",
+  "schema_version": "0.3.0"
+ },
+ {
+  "type": "ApprovedSupplierAttestation",
+  "display_name": "Approved supplier (WE BUILD)",
+  "description": "A buyer confirms that a supplier is approved, for a scope and period.",
+  "holder_kind": "entity",
+  "versioned": false,
+  "default_validity_days": 365,
+  "subject_schema": {
+   "type": "object",
+   "additionalProperties": true,
+   "properties": {
+    "attestation_legal_category": {
+     "type": "string",
+     "enum": [
+      "EAA"
+     ],
+     "description": "Legal category of this attestation under eIDAS 2. For the Approved Supplier attestation this SHALL be 'EAA' (self-issued by the Buyer). NOT selectively disclosable."
+    },
+    "schema_version": {
+     "type": "string",
+     "description": "Version of the Approved Supplier attestation schema used. Optional metadata.",
+     "examples": [
+      "1.0"
+     ]
+    },
+    "trust_anchor_url": {
+     "type": "string",
+     "format": "uri",
+     "description": "URL at which a machine-readable version of the trust anchor used for verifying the attestation can be found or looked up. Optional metadata; for this EAA, trust is anchored in the issuer's EBWOID per Chapter 5 of the Rulebook."
+    },
+    "approving_party": {
+     "type": "object",
+     "description": "The Buyer (Peppol corner C4) issuing the approval. Mandatory. MAY be selectively disclosable.",
+     "additionalProperties": false,
+     "required": [
+      "legal_name",
+      "legal_id",
+      "peppol_id"
+     ],
+     "properties": {
+      "legal_name": {
+       "type": "string",
+       "minLength": 1,
+       "description": "Registered legal name of the Buyer."
+      },
+      "legal_id": {
+       "type": "string",
+       "minLength": 1,
+       "description": "Unique legal-person identifier (EUID) of the Buyer, sourced from the Buyer's EBWOID."
+      },
+      "peppol_id": {
+       "type": "string",
+       "pattern": "^[0-9]{4}:.+$",
+       "description": "Peppol participant identifier of the Buyer (scheme:value, e.g. '0009:FR59120680088')."
+      }
+     }
+    },
+    "approved_supplier": {
+     "type": "object",
+     "description": "The Supplier (Peppol corner C1) being approved — the holder/subject. Mandatory. MAY be selectively disclosable.",
+     "additionalProperties": false,
+     "required": [
+      "legal_name",
+      "legal_id",
+      "peppol_id"
+     ],
+     "properties": {
+      "legal_name": {
+       "type": "string",
+       "minLength": 1,
+       "description": "Registered legal name of the approved Supplier."
+      },
+      "legal_id": {
+       "type": "string",
+       "minLength": 1,
+       "description": "Unique legal-person identifier (EUID) of the Supplier, sourced from the Supplier's EBWOID."
+      },
+      "peppol_id": {
+       "type": "string",
+       "pattern": "^[0-9]{4}:.+$",
+       "description": "Peppol participant identifier of the Supplier (scheme:value)."
+      }
+     }
+    },
+    "approval_scope": {
+     "type": "string",
+     "enum": [
+      "peppol:einvoice",
+      "all"
+     ],
+     "description": "Scope of the approval per the code list in Section 2.8 of the Rulebook. Mandatory. MAY be selectively disclosable."
+    },
+    "approval_valid_from": {
+     "type": "string",
+     "format": "date",
+     "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+     "description": "Date from which the approval is valid (RFC 3339 full-date). SHALL NOT be later than approval_valid_until when present. Mandatory. MAY be selectively disclosable."
+    },
+    "approval_valid_until": {
+     "type": "string",
+     "format": "date",
+     "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+     "description": "Date until which the approval is valid (business validity, distinct from the technical exp claim). Optional. MAY be selectively disclosable."
+    },
+    "approval_reference": {
+     "type": "string",
+     "description": "Buyer-internal reference for the underlying commercial relationship (e.g. framework agreement number). Optional. MUST be selectively disclosable (SD claim)."
+    }
+   },
+   "required": [
+    "attestation_legal_category",
+    "approving_party",
+    "approved_supplier",
+    "approval_scope",
+    "approval_valid_from"
+   ]
+  },
+  "sd_claims": [
+   "approving_party",
+   "approved_supplier",
+   "approval_scope",
+   "approval_valid_from",
+   "approval_valid_until",
+   "approval_reference"
+  ],
+  "refs": {},
+  "vct": "eu.we-build:approvedsupplier:1",
+  "ecosystem": "webuild",
+  "legal_category": "EAA",
+  "rulebook_url": "https://github.com/webuild-consortium/webuild-attestation-rulebooks-catalog/tree/main/rulebooks/rb-approved-supplier",
+  "source_schema": "vendor/webuild/schemas/approved-supplier-sd-jwt.json",
+  "schema_version": null
+ },
+ {
+  "type": "AuthorizedServiceProviderAttestation",
+  "display_name": "Authorised service provider (WE BUILD)",
+  "description": "A company authorises a service provider (for example an accountant or e-invoicing provider) to act for it.",
+  "holder_kind": "entity",
+  "versioned": false,
+  "default_validity_days": 365,
+  "subject_schema": {
+   "type": "object",
+   "additionalProperties": true,
+   "properties": {
+    "attestation_legal_category": {
+     "type": "string",
+     "enum": [
+      "EAA"
+     ],
+     "description": "Legal category of this attestation under eIDAS 2. For the Authorized Service Provider attestation this SHALL be 'EAA' (self-issued by the authorising company). NOT selectively disclosable."
+    },
+    "schema_version": {
+     "type": "string",
+     "description": "Version of the Authorized Service Provider attestation schema used. Optional metadata.",
+     "examples": [
+      "1.0"
+     ]
+    },
+    "trust_anchor_url": {
+     "type": "string",
+     "format": "uri",
+     "description": "URL at which a machine-readable version of the trust anchor used for verifying the attestation can be found or looked up. Optional metadata; for this EAA, trust is anchored in the issuer's EBWOID per Chapter 5 of the Rulebook."
+    },
+    "authorizing_company": {
+     "type": "object",
+     "description": "The authorising company (Peppol corner C1 or C4) issuing the mandate. Mandatory. MAY be selectively disclosable.",
+     "additionalProperties": false,
+     "required": [
+      "legal_name",
+      "legal_id",
+      "peppol_id"
+     ],
+     "properties": {
+      "legal_name": {
+       "type": "string",
+       "minLength": 1,
+       "description": "Registered legal name of the authorising company."
+      },
+      "legal_id": {
+       "type": "string",
+       "minLength": 1,
+       "description": "Unique legal-person identifier (EUID) of the company, sourced from its EBWOID."
+      },
+      "peppol_id": {
+       "type": "string",
+       "pattern": "^[0-9]{4}:.+$",
+       "description": "Peppol participant identifier of the company (scheme:value)."
+      }
+     }
+    },
+    "authorized_service_provider": {
+     "type": "object",
+     "description": "The Service Provider / Access Point (Peppol corner C2 or C3) being mandated — the holder/subject. Mandatory. MAY be selectively disclosable.",
+     "additionalProperties": false,
+     "required": [
+      "legal_name",
+      "legal_id",
+      "peppol_ap_id"
+     ],
+     "properties": {
+      "legal_name": {
+       "type": "string",
+       "minLength": 1,
+       "description": "Registered legal name of the Service Provider."
+      },
+      "legal_id": {
+       "type": "string",
+       "minLength": 1,
+       "description": "Unique legal-person identifier (EUID) of the Service Provider."
+      },
+      "peppol_ap_id": {
+       "type": "string",
+       "minLength": 1,
+       "description": "Identifier of the Service Provider's Peppol Access Point (CN of the AP certificate, e.g. 'POP000123')."
+      }
+     }
+    },
+    "authorization_scope": {
+     "type": "array",
+     "minItems": 1,
+     "uniqueItems": true,
+     "items": {
+      "type": "string",
+      "enum": [
+       "peppol:send",
+       "peppol:receive",
+       "vida:tax_report"
+      ]
+     },
+     "description": "One or more authorised operations per the code list in Section 2.8 of the Rulebook. SHALL contain at least one value. Mandatory. MAY be selectively disclosable."
+    },
+    "authorization_valid_from": {
+     "type": "string",
+     "format": "date",
+     "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+     "description": "Date from which the authorization is valid (RFC 3339 full-date). SHALL NOT be later than authorization_valid_until when present. Mandatory. MAY be selectively disclosable."
+    },
+    "authorization_valid_until": {
+     "type": "string",
+     "format": "date",
+     "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+     "description": "Date until which the authorization is valid (business validity, distinct from the technical exp claim). Optional. MAY be selectively disclosable."
+    },
+    "tax_reporting_member_state": {
+     "type": "string",
+     "pattern": "^[A-Z]{2}$",
+     "description": "ISO 3166-1 alpha-2 code of the Member State for which the provider is authorised to perform tax reporting. Conditional: SHALL be present if and only if authorization_scope contains 'vida:tax_report' (integrity rule IR-ASP-02). MAY be selectively disclosable."
+    },
+    "authorization_reference": {
+     "type": "string",
+     "description": "Company-internal reference for the service agreement underlying the mandate. Optional. MUST be selectively disclosable (SD claim)."
+    }
+   },
+   "required": [
+    "attestation_legal_category",
+    "authorizing_company",
+    "authorized_service_provider",
+    "authorization_scope",
+    "authorization_valid_from"
+   ],
+   "allOf": [
+    {
+     "if": {
+      "properties": {
+       "authorization_scope": {
+        "contains": {
+         "const": "vida:tax_report"
+        }
+       }
+      },
+      "required": [
+       "authorization_scope"
+      ]
+     },
+     "then": {
+      "required": [
+       "tax_reporting_member_state"
+      ]
+     },
+     "else": {
+      "not": {
+       "required": [
+        "tax_reporting_member_state"
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "sd_claims": [
+   "authorizing_company",
+   "authorized_service_provider",
+   "authorization_scope",
+   "authorization_valid_from",
+   "authorization_valid_until",
+   "tax_reporting_member_state",
+   "authorization_reference"
+  ],
+  "refs": {},
+  "vct": "eu.we-build:authorizedserviceprovider:1",
+  "ecosystem": "webuild",
+  "legal_category": "EAA",
+  "rulebook_url": "https://github.com/webuild-consortium/webuild-attestation-rulebooks-catalog/tree/main/rulebooks/rb-authorized-service-provider",
+  "source_schema": "vendor/webuild/schemas/service-provider-authorization-sd-jwt.json",
+  "schema_version": null
+ },
+ {
+  "type": "DUNSAttestation",
+  "display_name": "D-U-N-S number",
+  "description": "Confirms the company's D-U-N-S number.",
+  "holder_kind": "entity",
+  "versioned": false,
+  "default_validity_days": 365,
+  "subject_schema": {
+   "type": "object",
+   "additionalProperties": true,
+   "properties": {
+    "attestation_legal_category": {
+     "type": "string",
+     "description": "Legal category of the attestation ('EAA' or 'QEAA').",
+     "enum": [
+      "EAA",
+      "QEAA"
+     ]
+    },
+    "schema_version": {
+     "type": "string",
+     "description": "Version of the attestation schema.",
+     "minLength": 1,
+     "examples": [
+      "1.0",
+      "0.1.0"
+     ]
+    },
+    "trust_anchor_url": {
+     "type": "string",
+     "format": "uri",
+     "description": "URL of the trust anchor.",
+     "examples": [
+      "https://trust.webuildconsortium.eu/anchors/eidas-tl"
+     ]
+    },
+    "duns_number": {
+     "type": "string",
+     "description": "Nine-digit unique identifier from Dun & Bradstreet.",
+     "pattern": "^[0-9]{9}$",
+     "examples": [
+      "123456789"
+     ]
+    },
+    "legal_entity": {
+     "type": "object",
+     "description": "Object encapsulating the legal identity of the entity.",
+     "properties": {
+      "legal_name": {
+       "type": "string",
+       "description": "Registered legal name of the entity.",
+       "minLength": 1
+      },
+      "legal_form": {
+       "type": "string",
+       "description": "Legal form of the entity.",
+       "minLength": 1
+      },
+      "address": {
+       "type": "object",
+       "description": "The official registered address of the entity.",
+       "properties": {
+        "street": {
+         "type": "string",
+         "description": "Street name."
+        },
+        "nr": {
+         "type": "string",
+         "description": "Street or building number."
+        },
+        "postal_code": {
+         "type": "string",
+         "description": "Postal or ZIP code."
+        },
+        "city": {
+         "type": "string",
+         "description": "City or municipality."
+        },
+        "country": {
+         "type": "string",
+         "description": "Country (ISO 3166-1 alpha-2).",
+         "pattern": "^[A-Z]{2}$"
+        }
+       }
+      }
+     },
+     "required": [
+      "legal_name",
+      "legal_form",
+      "address"
+     ]
+    }
+   },
+   "required": [
+    "attestation_legal_category",
+    "duns_number",
+    "legal_entity"
+   ]
+  },
+  "sd_claims": [
+   "duns_number",
+   "legal_entity"
+  ],
+  "refs": {},
+  "vct": "eu.we-build:duns:1",
+  "ecosystem": "webuild",
+  "legal_category": "EAA",
+  "rulebook_url": "https://github.com/webuild-consortium/webuild-attestation-rulebooks-catalog/tree/main/rulebooks/rb-duns",
+  "source_schema": "vendor/webuild/schemas/duns-sd-jwt.json",
+  "schema_version": "0.1.0"
+ },
+ {
+  "type": "SiteAttestation",
+  "display_name": "Business site (WE BUILD)",
+  "description": "A site (factory, warehouse, office) and its identifier. May be self-issued.",
+  "holder_kind": "entity",
+  "versioned": false,
+  "default_validity_days": 365,
+  "subject_schema": {
+   "type": "object",
+   "additionalProperties": true,
+   "properties": {
+    "attestation_legal_category": {
+     "type": "string",
+     "const": "EAA"
+    },
+    "name": {
+     "type": "string",
+     "description": "The common name of the site.",
+     "minLength": 1
+    },
+    "identifier": {
+     "type": "string",
+     "description": "Globally unique identifier (UUID) for the site.",
+     "format": "uuid"
+    },
+    "additional_identifiers": {
+     "type": "object",
+     "description": "Object containing additional standardized identifiers for the site.",
+     "properties": {
+      "gln": {
+       "type": "string"
+      },
+      "duns": {
+       "type": "string"
+      },
+      "bpns": {
+       "type": "string"
+      },
+      "siret": {
+       "type": "string"
+      }
+     },
+     "additionalProperties": false
+    },
+    "address": {
+     "type": "object",
+     "description": "The primary physical address of the site.",
+     "properties": {
+      "street": {
+       "type": "string"
+      },
+      "house_number": {
+       "type": "string"
+      },
+      "locality": {
+       "type": "string"
+      },
+      "region": {
+       "type": "string"
+      },
+      "postal_code": {
+       "type": "string"
+      },
+      "country": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "street",
+      "house_number",
+      "locality",
+      "postal_code",
+      "country"
+     ]
+    },
+    "additional_addresses": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/FullAddress"
+     }
+    },
+    "economic_operator": {
+     "type": "object",
+     "properties": {
+      "identifier": {
+       "type": "object",
+       "minProperties": 1,
+       "properties": {
+        "euid": {
+         "type": "string"
+        },
+        "lei": {
+         "type": "string"
+        },
+        "tax": {
+         "type": "string"
+        },
+        "gln": {
+         "type": "string"
+        },
+        "duns": {
+         "type": "string"
+        },
+        "eori": {
+         "type": "string"
+        },
+        "bpnl": {
+         "type": "string"
+        },
+        "siren": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "required": [
+      "identifier"
+     ]
+    },
+    "trust_anchor_url": {
+     "type": "string",
+     "format": "uri"
+    },
+    "schema_version": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "attestation_legal_category",
+    "name",
+    "identifier",
+    "address",
+    "economic_operator"
+   ],
+   "$defs": {
+    "FullAddress": {
+     "type": "object",
+     "title": "Full Address",
+     "required": [
+      "street",
+      "house_number",
+      "locality",
+      "region",
+      "postal_code",
+      "country"
+     ],
+     "properties": {
+      "street": {
+       "type": "string"
+      },
+      "house_number": {
+       "type": "string"
+      },
+      "locality": {
+       "type": "string"
+      },
+      "region": {
+       "type": "string"
+      },
+      "postal_code": {
+       "type": "string"
+      },
+      "country": {
+       "type": "string"
+      }
+     }
+    }
+   }
+  },
+  "sd_claims": [
+   "name",
+   "identifier",
+   "additional_identifiers",
+   "address",
+   "additional_addresses",
+   "economic_operator"
+  ],
+  "refs": {},
+  "vct": "eu.we-build:site:1",
+  "ecosystem": "webuild",
+  "legal_category": "EAA",
+  "rulebook_url": "https://github.com/webuild-consortium/webuild-attestation-rulebooks-catalog/tree/main/rulebooks/rb-site",
+  "source_schema": "vendor/webuild/schemas/site-sd-jwt.json",
+  "schema_version": null
+ }
+]
