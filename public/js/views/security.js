@@ -34,6 +34,7 @@ export async function security(el) {
   const me = await get('/api/auth/security');
   const admin = S.user?.role === 'admin';
   const sec = admin ? await get('/api/admin/security') : null;
+  const std = admin ? await get('/api/admin/security/standards') : null;
   mount(el, html`<div class="page-head"><div><h1>Security</h1><p class="muted">Passkeys, protection against AI-agent and phishing attacks, and readiness for quantum computers.</p></div></div>
     <div class="grid g2">
       <div class="card"><h2>My passkeys</h2>
@@ -46,13 +47,18 @@ export async function security(el) {
         <li>${icon(true)}<div><b>Look-alike detection</b><div class="muted">Names that copy a bank you used before, mixed alphabets and punycode addresses are flagged.</div></div></li>
         <li>${icon(true)}<div><b>Risky shares need a confirmation</b><div class="muted">Standing permissions, onward sharing, data leaving India, first contact with an unproven verifier, or a burst of shares.</div></div></li>
         <li>${icon(true)}<div><b>Apps and AI agents cannot share alone</b><div class="muted">They get their own limited token; every answer they prepare waits for a person.</div></div></li>
-        <li>${icon(true)}<div><b>Quantum-safe signatures and encryption</b><div class="muted">ML-DSA (FIPS 204) and SLH-DSA (FIPS 205) signatures, X-Wing / ML-KEM-768 (FIPS 203) encryption and TLS key exchange.</div></div></li></ul></div>
+        <li>${icon(true)}<div><b>Quantum-safe signatures and encryption</b><div class="muted">ML-DSA (FIPS 204) and SLH-DSA (FIPS 205) signatures, ML-KEM (FIPS 203) encryption in hybrid with X25519 or P-256/P-384, and hybrid TLS key exchange. Settings follow national guidance (see Standards coverage, admins).</div></div></li></ul></div>
     </div>
     ${sec ? html`<div class="card"><h2>Quantum readiness <span class="pill ${sec.readiness.score >= 80 ? 'valid' : 'warn'}">${sec.readiness.score}%</span></h2>
-      <p class="small muted">Policy: <b>${sec.readiness.policy}</b> · post-quantum signature: <b>${sec.readiness.pqSignature}</b> · TLS groups: <span class="mono tiny">${sec.readiness.tlsGroups || 'classical only'}</span></p>
+      <p class="small muted">Policy: <b>${sec.readiness.policy}</b> · profile: <b>${sec.readiness.profile}</b> · post-quantum signature: <b>${sec.readiness.pqSignature}</b> · checkpoint backup: <b>${sec.readiness.pqBackupSignature}</b> · TLS groups: <span class="mono tiny">${sec.readiness.tlsGroups || 'classical only'}</span></p>
       <table><tr><th>Area</th><th>Status</th><th>How</th><th>Next</th></tr>${sec.readiness.rows.map((r) => html`<tr><td><b>${r.area}</b><div class="tiny muted">${r.algs.join(' · ')}</div></td><td><span class="pill ${LEVEL[r.level][0]}">${LEVEL[r.level][1]}</span></td><td class="small">${r.how}</td><td class="small muted">${r.next || '—'}</td></tr>`)}</table>
       <div class="row" style="margin-top:.8rem"><button class="btn" data-act="cbom">Download crypto inventory (CBOM)</button><button class="btn" data-act="cp">Sign a registry checkpoint now</button><button class="btn" data-act="vcp">Check the latest checkpoint</button></div>
-      <div id="cpout">${sec.checkpoint ? html`<p class="tiny muted">Latest checkpoint: ${sec.checkpoint.statement.eventCount} events, ${new Date(sec.checkpoint.statement.createdAt).toLocaleString()}</p>` : ''}</div></div>` : ''}`);
+      <div id="cpout">${sec.checkpoint ? html`<p class="tiny muted">Latest checkpoint: ${sec.checkpoint.statement.eventCount} events, ${new Date(sec.checkpoint.statement.createdAt).toLocaleString()}</p>` : ''}</div></div>` : ''}
+    ${std ? html`<div class="card"><h2>Standards coverage <span class="pill ${std.profile.ok ? 'valid' : 'warn'}">profile: ${std.profile.active}</span></h2>
+      <p class="small muted">${std.counts.implemented} algorithms work now, ${std.counts.experimental} are experimental (off by default), ${std.counts.notImplemented} are not implemented (reason shown). Set <span class="mono">PQ_PROFILE=high</span> for level-5 bodies (NSA CNSA 2.0, Australia ASD, India's roadmap).</p>
+      ${std.profile.items.filter((i) => !i.ok).length ? html`<div class="banner warn small">${std.profile.items.filter((i) => !i.ok).map((i) => html`<div>${i.text}</div>`)}</div>` : ''}
+      <table><tr><th>Country or body</th><th>Status</th><th>Key dates</th><th>What is missing</th></tr>${std.jurisdictions.map((j) => html`<tr><td><b>${j.name}</b><div class="tiny muted">${j.instrument}</div></td><td><span class="pill ${j.status === 'full' || j.status === 'covered' ? 'valid' : 'warn'}">${j.status}</span></td><td class="tiny">${j.dates.map((d) => html`<div>${d.on.slice(0, 4)}: ${d.what}</div>`)}</td><td class="tiny">${[...j.checks.filter((c) => !c.ok).map((c) => c.text), ...j.gaps.map((g) => `${g.id}: ${g.why}`), ...j.caveats].map((t) => html`<div>${t}</div>`)}</td></tr>`)}</table>
+      <details style="margin-top:.6rem"><summary class="small">All algorithms (${std.algorithms.length})</summary><table class="tiny"><tr><th>Name</th><th>Standard</th><th>Status</th></tr>${std.algorithms.map((a) => html`<tr><td class="mono">${a.id}</td><td>${a.standard}</td><td>${a.impl === 'no' ? html`<span class="pill warn">not implemented</span> ${a.why}` : a.impl === 'experimental' ? html`<span class="pill warn">experimental</span> ${a.enabled ? 'on' : 'off'}` : html`<span class="pill valid">works</span>`}</td></tr>`)}</table></details></div>` : ''}`);
   bind(el, {
     addpk: async (_f, d) => {
       const o = await post('/api/auth/passkeys/options');
@@ -65,7 +71,7 @@ export async function security(el) {
       const bom = await get('/api/admin/security/cbom');
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(bom, null, 2)], { type: 'application/json' })); a.download = 'btn-open-wallet.cbom.json'; a.click();
     },
-    cp: async () => { await post('/api/admin/registry/checkpoint'); toast('Checkpoint signed with ML-DSA-65 and SLH-DSA', 'ok'); security(el); },
+    cp: async () => { await post('/api/admin/registry/checkpoint'); toast(`Checkpoint signed with ${sec.readiness.pqSignature} and ${sec.readiness.pqBackupSignature}`, 'ok'); security(el); },
     vcp: async () => {
       const r = await get('/api/admin/registry/checkpoint/verify');
       mount(el.querySelector('#cpout'), r.checks ? html`<ul class="checks small" style="margin-top:.6rem">${Object.entries(r.checks).map(([k, c]) => html`<li>${icon(c.ok)}<div><b>${k}</b><div class="muted">${c.detail}</div></div></li>`)}</ul>` : html`<p class="small muted">${r.detail}</p>`);

@@ -214,7 +214,7 @@ export async function verifyChain() {
 }
 // ---------------------------------------------------------------- quantum-safe checkpoints
 // The hash chain (SHA-256) is already quantum-resistant. A checkpoint signs its head with two post-quantum schemes
-// built on different maths: ML-DSA-65 (lattices, FIPS 204) and SLH-DSA-SHA2-128s (hash functions only, FIPS 205),
+// built on different maths: ML-DSA (lattices, FIPS 204; -65 by default, -87 in the high profile) and SLH-DSA (hash functions only, FIPS 205; SHA2-128s by default),
 // plus the classical Ed25519 key. Anyone can later prove the log up to that point was not rewritten.
 export async function createCheckpoint({ force = false } = {}) {
   const head = await db.one('select seq, hash from registry_events order by seq desc limit 1');
@@ -225,13 +225,13 @@ export async function createCheckpoint({ force = false } = {}) {
   const statement = { type: 'BTNRegistryCheckpoint', spec: 'BTN-RC/1.0', registry: registryDid(), uptoSeq: Number(head.seq), headHash: head.hash, eventCount: count, createdAt: new Date().toISOString() };
   const msg = canonicalize(statement);
   const jws = (await getSigner(`${registryDid()}#key-1`)).signJwt({ typ: 'btn-checkpoint+jwt' }, { iss: registryDid(), iat: nowSec(), checkpoint: statement });
-  const sigMldsa = await pqSignDetached(registryDid(), msg, 'ML-DSA-65');
-  const sigSlh = await pqSignDetached(registryDid(), msg, 'SLH-DSA-SHA2-128s');
+  const sigMldsa = await pqSignDetached(registryDid(), msg, config.pqAlg);
+  const sigSlh = await pqSignDetached(registryDid(), msg, config.pqBackupAlg);
   const row = await db.one('insert into registry_checkpoints(upto_seq, head_hash, event_count, statement, sig_mldsa, sig_slh) values($1,$2,$3,$4::jsonb,$5::jsonb,$6::jsonb) returning *',
     [head.seq, head.hash, count, j({ ...statement, jws }), j(sigMldsa), j(sigSlh)]);
   return shapeCheckpoint(row);
 }
-const shapeCheckpoint = (r) => ({ seq: Number(r.seq), statement: (({ jws, ...st }) => st)(r.statement), jws: r.statement.jws, signatures: { 'ML-DSA-65': r.sig_mldsa, 'SLH-DSA-SHA2-128s': r.sig_slh } }); // eslint-disable-line no-unused-vars
+const shapeCheckpoint = (r) => ({ seq: Number(r.seq), statement: (({ jws, ...st }) => st)(r.statement), jws: r.statement.jws, signatures: { [r.sig_mldsa?.alg || 'ML-DSA-65']: r.sig_mldsa, [r.sig_slh?.alg || 'SLH-DSA-SHA2-128s']: r.sig_slh } }); // keyed by the algorithm each signature says it uses, so checkpoints signed under another profile still verify // eslint-disable-line no-unused-vars
 export async function latestCheckpoint() {
   const r = await db.one('select * from registry_checkpoints order by seq desc limit 1');
   return r ? shapeCheckpoint(r) : null;
@@ -241,13 +241,15 @@ export async function verifyCheckpoint() {
   const cp = await latestCheckpoint();
   if (!cp) return { ok: false, detail: 'No checkpoint yet' };
   const msg = canonicalize(cp.statement);
-  const ml = await pqVerifyDetached(cp.signatures['ML-DSA-65'], msg, { expectDid: registryDid() });
-  const slh = await pqVerifyDetached(cp.signatures['SLH-DSA-SHA2-128s'], msg, { expectDid: registryDid() });
+  // every post-quantum signature on the checkpoint must verify (normally one lattice and one hash-based)
+  const sigChecks = {};
+  for (const [alg, sig] of Object.entries(cp.signatures)) sigChecks[alg] = await pqVerifyDetached(sig, msg, { expectDid: registryDid() });
+  const sigsOk = Object.keys(sigChecks).length >= 2 && Object.values(sigChecks).every((c) => c.ok);
   const rows = await db.query('select seq, prev_hash, hash, jws from registry_events where seq <= $1 order by seq asc', [cp.statement.uptoSeq]);
   let prev = 'genesis'; let chainOk = true;
   for (const r of rows) { if (r.prev_hash !== prev || r.hash !== sha256b64u(prev + r.jws)) { chainOk = false; break; } prev = r.hash; }
   chainOk = chainOk && prev === cp.statement.headHash && rows.length === cp.statement.eventCount;
-  return { ok: ml.ok && slh.ok && chainOk, checkpoint: cp.statement, checks: { 'ML-DSA-65': ml, 'SLH-DSA-SHA2-128s': slh, chain: { ok: chainOk, detail: chainOk ? `${rows.length} events hash to the signed head` : 'The event log no longer matches the signed head' } } };
+  return { ok: sigsOk && chainOk, checkpoint: cp.statement, checks: { ...sigChecks, chain: { ok: chainOk, detail: chainOk ? `${rows.length} events hash to the signed head` : 'The event log no longer matches the signed head' } } };
 }
 
 export async function stats() {

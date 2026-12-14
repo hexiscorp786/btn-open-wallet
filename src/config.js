@@ -1,10 +1,12 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { PROFILES, resolveProfile, ML_DSA_SETS, BACKUP_SIGNATURE_SETS } from './lib/pqSuites.js';
 
 const env = process.env;
 const port = Number(env.PORT || 3000);
 const isProd = env.NODE_ENV === 'production';
+const pqProfile = resolveProfile(env.PQ_PROFILE);
 
 function bool(v, dflt) {
   if (v === undefined || v === '') return dflt;
@@ -95,7 +97,15 @@ export const config = {
   shareVelocityLimit: Number(env.SHARE_VELOCITY_LIMIT || 20),
   tlsCertFile: env.TLS_CERT_FILE || '', tlsKeyFile: env.TLS_KEY_FILE || '',
   cryptoPolicy: ['hybrid', 'pq-required', 'classic'].includes(env.CRYPTO_POLICY) ? env.CRYPTO_POLICY : 'hybrid',
-  pqAlg: ['ML-DSA-65', 'ML-DSA-87'].includes(env.PQ_SIGNATURE_ALG) ? env.PQ_SIGNATURE_ALG : 'ML-DSA-65',
+  // BTN crypto profile: balanced (NIST category 3, the default) or high (category 5: CNSA 2.0, ASD, India CII). See docs/PQ-STANDARDS.md.
+  pqProfile,
+  pqAlg: ML_DSA_SETS.includes(env.PQ_SIGNATURE_ALG) ? env.PQ_SIGNATURE_ALG : PROFILES[pqProfile].sig,
+  // the second, hash-based signature on registry checkpoints (any of the 12 SLH-DSA parameter sets of FIPS 205)
+  pqBackupAlg: BACKUP_SIGNATURE_SETS.includes(env.PQ_BACKUP_SIGNATURE_ALG) ? env.PQ_BACKUP_SIGNATURE_ALG : PROFILES[pqProfile].backupSig,
+  // standalone ML-KEM (FIPS 203) in encrypted answers. Off by default: Germany (BSI) and France (ANSSI) want post-quantum only ever combined with classical.
+  pqAllowPure: bool(env.PQ_ALLOW_PURE_KEM, false),
+  // FN-DSA (Falcon): FIPS 206 is still a draft, so it is refused unless an operator turns it on, and it is never used by default
+  pqExperimental: bool(env.PQ_EXPERIMENTAL, false),
   // proof for JSON-LD credentials: eddsa-jcs-2022 (default), eddsa-rdfc-2022, or Ed25519Signature2020 (MOSIP Inji, Sunbird RC)
   ldpSuite: env.LDP_CRYPTOSUITE || 'eddsa-jcs-2022',
   // W3C VC API: bearer token for /vc-api/credentials/issue and /status (empty = those two are switched off)

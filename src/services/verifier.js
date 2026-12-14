@@ -5,7 +5,8 @@ import { createKey, getSigner, didDocument, fullDidDocument, ensureKey, getPubli
 import { verifierDid, resolveKey, resolveDid } from '../lib/did.js';
 import { FORMATS } from '../lib/formats.js';
 import { buildDcql } from '../lib/dcql.js';
-import { generateKey, publicOnly, jweDecrypt, thumbprint } from '../lib/jose.js';
+import { generateKey, publicOnly, jweDecrypt, thumbprint, isKem, PURE_KEM_ALGS } from '../lib/jose.js';
+import { kemOffer, encPreference } from '../lib/pqSuites.js';
 import { verifyCompanion, pqEnabled } from '../lib/pq.js';
 import { leafFor, testCa, certHash } from '../lib/x509.js';
 import { encrypt, decrypt } from '../lib/crypto.js';
@@ -80,10 +81,11 @@ export async function createRequest(verifierId, { preset = 'recourse_financing',
   const dcql = kind === 'login' ? null : buildDcql(simple, fmts);
   let encKeyEnc = null;
   if (responseMode === 'direct_post.jwt') {
-    // one classical key (every wallet) and, unless the policy is classic, one quantum-safe X-Wing key (ML-KEM-768 + X25519) wallets may prefer
+    // one classical key (every wallet) and, unless the policy is classic, quantum-safe hybrid KEM keys wallets may prefer
+    // (profile balanced: X-Wing; high: ML-KEM-1024 + P-384 and X-Wing; standalone ML-KEM only with PQ_ALLOW_PURE_KEM=true)
     const k = generateKey('ES256');
     const keys = [{ ...k.privateJwk, kid: `enc-${randomToken(6)}` }];
-    if (pqEnabled()) keys.push({ ...generateKey('X-Wing').privateJwk, kid: `pq-${randomToken(6)}` });
+    if (pqEnabled()) for (const alg of kemOffer(config)) keys.push({ ...generateKey(alg).privateJwk, kid: `pq-${randomToken(6)}` });
     encKeyEnc = encrypt(JSON.stringify({ keys }));
   }
   const options = { kind, formats: fmts, clientIdPrefix, responseMode, transactionData: !!transactionData && kind !== 'login', legacyPE: !!legacyPE, requestUriMethod, sameDevice: !!sameDevice };
@@ -151,7 +153,7 @@ export async function requestObject(id, { walletNonce = null, dcApi = false } = 
     client_metadata: {
       client_name: v.name,
       vp_formats_supported: { 'dc+sd-jwt': { 'sd-jwt_alg_values': ['ES256', 'EdDSA'], 'kb-jwt_alg_values': ['ES256', 'EdDSA'] }, 'vc+sd-jwt': {}, jwt_vc_json: { alg_values: ['EdDSA', 'ES256'] }, ldp_vc: { proof_type_values: ['DataIntegrityProof'], cryptosuite_values: ['eddsa-jcs-2022', 'ecdsa-jcs-2019', 'mldsa44-jcs-2024'] }, mso_mdoc: { issuerauth_alg_values: [-7], deviceauth_alg_values: [-7] } },
-      ...(encList.length ? { jwks: { keys: encList.map((k) => ({ ...publicOnly(k), use: 'enc', alg: k.kty === 'AKP' ? 'X-Wing' : 'ECDH-ES' })) }, encrypted_response_enc_values_supported: ['A128GCM', 'A256GCM'] } : {}),
+      ...(encList.length ? { jwks: { keys: encList.map((k) => ({ ...publicOnly(k), use: 'enc', alg: k.kty === 'AKP' ? k.alg : 'ECDH-ES' })) }, encrypted_response_enc_values_supported: encPreference(config) } : {}),
     },
     ...(login ? {} : o.legacyPE ? { presentation_definition: presentationDefinition(simple, o.formats) } : { dcql_query: dcql }),
     ...(txFor(r, v, o).length ? { transaction_data: txFor(r, v, o) } : {}),
@@ -189,7 +191,8 @@ export async function receiveResponse(id, body) {
     if (!r.enc_key_enc) throw bad('This request did not ask for an encrypted answer', 'invalid_request');
     try {
       const hdr = JSON.parse(Buffer.from(String(body.response).split('.')[0], 'base64url').toString());
-      const key = encKeys(r).find((k) => (hdr.kid ? k.kid === hdr.kid : true) && (hdr.alg === 'X-Wing' ? k.kty === 'AKP' : k.kty === 'EC'));
+      const key = encKeys(r).find((k) => (hdr.kid ? k.kid === hdr.kid : true) && (isKem(hdr.alg) ? k.kty === 'AKP' && k.alg === hdr.alg : k.kty === 'EC'));
+      if (PURE_KEM_ALGS.includes(hdr.alg) && !config.pqAllowPure) throw new Error(`${hdr.alg} on its own is not accepted: this deployment wants hybrid post-quantum only`);
       if (!key) throw new Error('no matching key');
       body = JSON.parse(jweDecrypt(body.response, key).plaintext); encrypted = true; encUsed = publicOnly(key); encAlg = hdr.alg;
     } catch (e) { throw bad(`Encrypted response could not be opened: ${e.message}`, 'invalid_request'); }
@@ -296,7 +299,7 @@ export async function receiveResponse(id, body) {
   const finalAccepted = accepted && consentOk && !duplicate;
   const result = { accepted: finalAccepted, decision: finalAccepted ? 'ready_for_credit_review' : 'not_accepted', credentials: checksByCred, cross, missingRequired: missingRequired.map((m) => m.type),
     walletDid: body.wallet_did, consentId: body.consent_id, consent: consent.terms || null, docKey, invoiceRef: invoice?.jti || null, receivedAt: new Date().toISOString(), events: [], decisions: [],
-    protocol: { clientId, responseMode: o.responseMode, encrypted, encryption: encAlg, postQuantum: { encryption: encAlg === 'X-Wing', consentReceipt: consent.postQuantum?.present ? consent.postQuantum.ok : false }, legacyPE: !!sub?.descriptor_map, formats: Object.fromEntries(Object.entries(checksByCred).filter(([, c]) => c.presented).map(([k, c]) => [k, c.format])), transaction: txList.length ? JSON.parse(Buffer.from(txList[0], 'base64url').toString()) : null } };
+    protocol: { clientId, responseMode: o.responseMode, encrypted, encryption: encAlg, postQuantum: { encryption: isKem(encAlg), consentReceipt: consent.postQuantum?.present ? consent.postQuantum.ok : false }, legacyPE: !!sub?.descriptor_map, formats: Object.fromEntries(Object.entries(checksByCred).filter(([, c]) => c.presented).map(([k, c]) => [k, c.format])), transaction: txList.length ? JSON.parse(Buffer.from(txList[0], 'base64url').toString()) : null } };
   await db.query('update verifier_requests set status=$2, result=$3::jsonb where id=$1', [id, finalAccepted ? 'verified' : 'rejected', j(result)]);
   await audit({ actor: v.did, action: 'presentation.received', target: id, detail: { accepted: finalAccepted } });
   const types = Object.values(checksByCred).filter((c) => c.presented).map((c) => c.type);

@@ -10,7 +10,8 @@ import { buildPresentation } from './present.js';
 import { parseDcql, parsePresentationDefinition, mismatch } from '../lib/dcql.js';
 import { validateChain, certHash } from '../lib/x509.js';
 import { verifyTrustChain } from './trustProtocols.js';
-import { jweEncrypt, thumbprint } from '../lib/jose.js';
+import { jweEncrypt, thumbprint, isKem, PURE_KEM_ALGS, KEM_ALGS } from '../lib/jose.js';
+import { kemPreference, encPreference } from '../lib/pqSuites.js';
 import { pqEnabled } from '../lib/pq.js';
 import { clean, cleanFields, signals, lookalike } from '../lib/untrusted.js';
 import { shareRisk, requireStepUp } from './stepup.js';
@@ -140,7 +141,7 @@ export async function fetchRequestObject(input) {
 
 // Wallet capabilities, sent with request_uri_method=post, and published at /wallet/metadata
 export const walletMetadata = () => ({ ...WALLET_METADATA, authorization_endpoint: `${config.origin}/wallet/authorize`, credential_offer_endpoint: `${config.origin}/wallet/credential_offer`,
-  wallet_name: 'BTN Open Wallet', request_object_signing_alg_values_supported: ['EdDSA', 'ES256'], authorization_encryption_alg_values_supported: ['ECDH-ES', 'X-Wing'], authorization_encryption_enc_values_supported: ['A128GCM', 'A256GCM'],
+  wallet_name: 'BTN Open Wallet', request_object_signing_alg_values_supported: ['EdDSA', 'ES256'], authorization_encryption_alg_values_supported: ['ECDH-ES', ...KEM_ALGS.filter((a) => config.pqAllowPure || !PURE_KEM_ALGS.includes(a))], authorization_encryption_enc_values_supported: ['A128GCM', 'A256GCM'],
   credential_formats_supported: ['vc+sd-jwt', 'dc+sd-jwt', 'jwt_vc_json', 'ldp_vc', 'mso_mdoc'], dc_api: false });
 const WALLET_METADATA = {
   vp_formats_supported: { 'dc+sd-jwt': { 'sd-jwt_alg_values': ['ES256', 'EdDSA'], 'kb-jwt_alg_values': ['ES256', 'EdDSA'] }, 'vc+sd-jwt': {}, jwt_vc_json: { alg_values: ['EdDSA', 'ES256'] }, ldp_vc: { proof_type_values: ['DataIntegrityProof'], cryptosuite_values: ['eddsa-jcs-2022', 'ecdsa-jcs-2019', 'mldsa44-jcs-2024'] }, mso_mdoc: { issuerauth_alg_values: [-7], deviceauth_alg_values: [-7] } },
@@ -215,18 +216,27 @@ export async function resolveRequest(wallet, member, uriOrJwt) {
   };
 }
 
-// The verifier's encryption key: quantum-safe X-Wing (ML-KEM-768 + X25519) when offered, else EC P-256 (ECDH-ES)
+// The verifier's encryption key: the most-preferred quantum-safe KEM it offers (hybrid ones first; standalone ML-KEM only when
+// PQ_ALLOW_PURE_KEM=true), else EC P-256 (ECDH-ES). The order comes from the profile (balanced: X-Wing; high: ML-KEM-1024 + P-384).
 export function pickEncKey(q) {
   const keys = (q.client_metadata?.jwks?.keys || []).filter((x) => !x.use || x.use === 'enc');
-  return (pqEnabled() && keys.find((x) => x.kty === 'AKP' && x.alg === 'X-Wing')) || keys.find((x) => x.kty === 'EC') || null;
+  if (pqEnabled()) {
+    for (const alg of kemPreference(config)) {
+      if (PURE_KEM_ALGS.includes(alg) && !config.pqAllowPure) continue;
+      const k = keys.find((x) => x.kty === 'AKP' && x.alg === alg);
+      if (k) return k;
+    }
+  }
+  return keys.find((x) => x.kty === 'EC') || null;
 }
 
-// Send the response: direct_post (form), or direct_post.jwt (encrypted to the verifier's key: X-Wing or ECDH-ES).
+// Send the response: direct_post (form), or direct_post.jwt (encrypted to the verifier's key: a post-quantum KEM such as X-Wing, or ECDH-ES).
 async function sendResponse(q, params) {
   if (q.response_mode === 'direct_post.jwt') {
     const k = pickEncKey(q);
     if (!k) throw bad('Verifier asked for an encrypted answer but gave no encryption key', 'bad_request_object');
-    const enc = (q.client_metadata.encrypted_response_enc_values_supported || ['A128GCM'])[0];
+    const offered = q.client_metadata.encrypted_response_enc_values_supported || ['A128GCM'];
+    const enc = encPreference(config).find((e) => offered.includes(e)) || offered[0]; // AES-256-GCM first in the high profile
     return httpRequest(q.response_uri, { method: 'POST', form: true, body: { response: jweEncrypt(params, k, { enc, kid: k.kid }) } });
   }
   return httpRequest(q.response_uri, { method: 'POST', form: true, body: Object.fromEntries(Object.entries(params).map(([a, b]) => [a, typeof b === 'string' ? b : JSON.stringify(b)])) });

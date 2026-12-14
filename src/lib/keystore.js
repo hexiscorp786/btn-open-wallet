@@ -1,6 +1,6 @@
 import { db, j } from '../db.js';
 import { encrypt, decrypt } from './crypto.js';
-import { generateKey, sign, algForJwk, publicOnly } from './jose.js';
+import { generateKey, sign, algForJwk, publicOnly, isKem } from './jose.js';
 import { b64u } from './util.js';
 
 // KeyStore interface: createKey / getSigner / getPublicJwk / listKeys.
@@ -14,8 +14,11 @@ import { b64u } from './util.js';
 //                                  #key-mldsa87 ML-DSA-87 (optional, CNSA 2.0 level)
 //                                  #key-slh SLH-DSA-SHA2-128s (hash-based, registry checkpoints)
 //                                  #key-kem X-Wing (ML-KEM-768 + X25519, quantum-safe encryption)
+//                                  any other algorithm: #key-<name in lower case>, e.g. #key-ml-kem-1024-p384, #key-slh-dsa-sha2-256s
 
-export const KEY_IDS = { EdDSA: 'key-1', ES256: 'key-p256', 'ML-DSA-44': 'key-pq', 'ML-DSA-65': 'key-mldsa65', 'ML-DSA-87': 'key-mldsa87', 'SLH-DSA-SHA2-128s': 'key-slh', 'X-Wing': 'key-kem' };
+const LEGACY_IDS = { EdDSA: 'key-1', ES256: 'key-p256', 'ML-DSA-44': 'key-pq', 'ML-DSA-65': 'key-mldsa65', 'ML-DSA-87': 'key-mldsa87', 'SLH-DSA-SHA2-128s': 'key-slh', 'X-Wing': 'key-kem' };
+export const keyIdFor = (alg) => LEGACY_IDS[alg] || `key-${String(alg).toLowerCase()}`;
+export const KEY_IDS = new Proxy(LEGACY_IDS, { get: (t, k) => (typeof k === 'string' ? keyIdFor(k) : undefined) });
 
 export async function createKey(ownerType, ownerId, did, q = db, { alg = 'EdDSA', keyId } = {}) {
   const { publicJwk, privateJwk } = generateKey(alg);
@@ -67,9 +70,9 @@ export const didDocument = (did, publicJwk, extraKeys = []) => {
     '@context': ['https://www.w3.org/ns/did/v1', 'https://w3id.org/security/jwk/v1'],
     id: did,
     verificationMethod: keys.map((k) => ({ id: k.id, type: vmType(k.jwk), controller: did, publicKeyJwk: publicOnly(k.jwk) })),
-    authentication: keys.filter((k) => k.jwk.alg !== 'X-Wing').map((k) => k.id),
-    assertionMethod: keys.filter((k) => k.jwk.alg !== 'X-Wing').map((k) => k.id),
-    ...(keys.some((k) => k.jwk.kty === 'EC' || k.jwk.alg === 'X-Wing') ? { keyAgreement: keys.filter((k) => k.jwk.kty === 'EC' || k.jwk.alg === 'X-Wing').map((k) => k.id) } : {}),
+    authentication: keys.filter((k) => !isKem(k.jwk.alg)).map((k) => k.id),
+    assertionMethod: keys.filter((k) => !isKem(k.jwk.alg)).map((k) => k.id),
+    ...(keys.some((k) => k.jwk.kty === 'EC' || isKem(k.jwk.alg)) ? { keyAgreement: keys.filter((k) => k.jwk.kty === 'EC' || isKem(k.jwk.alg)).map((k) => k.id) } : {}),
   };
 };
 // DID document with ALL keys stored for that DID.

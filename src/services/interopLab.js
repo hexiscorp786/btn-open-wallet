@@ -29,7 +29,7 @@ export function profiles() {
     { id: 'webapps', name: 'Websites and web apps (plugins)', who: 'Any bank, marketplace, ERP or portal', status: Y,
       have: 'Web SDK and web components (Digital Credentials API, wallet-app links, pop-up, QR); connected-app / AI-agent API with scoped tokens, human approval and signed webhooks', missing: '' },
     { id: 'pqc', name: 'Post-quantum cryptography (NIST FIPS 203 / 204 / 205)', who: 'Long-lived trade records, CNSA 2.0 / NIST IR 8547 migration', status: P,
-      have: 'ML-DSA companion signatures, credential anchors, ML-DSA + SLH-DSA registry checkpoints, X-Wing encryption, X25519MLKEM768 TLS, CBOM', missing: 'Post-quantum credential formats themselves (waiting for IETF / ISO)' },
+      have: 'ML-DSA companion signatures, credential anchors, ML-DSA + SLH-DSA registry checkpoints, ML-KEM encryption (X-Wing and P-256/P-384 hybrids), hybrid ML-KEM TLS, CBOM, national profiles (PQ_PROFILE)', missing: 'Post-quantum credential formats themselves (waiting for IETF / ISO)' },
     { id: 'pe', name: 'Older OpenID4VP drafts (DIF Presentation Exchange 2.0)', who: 'Verifiers built before OpenID4VP 1.0', status: P,
       have: 'presentation_definition / presentation_submission (common subset)', missing: 'submission_requirements' },
     { id: 'webuild', name: 'WE BUILD (EU Large Scale Pilot for European Business Wallets)', who: 'EU business wallets, eInvoicing (SC5), registers, QTSPs', status: P,

@@ -22,6 +22,7 @@ import * as dlv from '../services/delivery.js';
 import * as wb from '../services/webuild.js';
 import * as ident from '../services/identification.js';
 import * as lab from '../services/interopLab.js';
+import * as sec from '../services/security.js';
 import { getType } from '../services/credentialTypes.js';
 import { toGeneralJws } from '../lib/pq.js';
 
@@ -110,6 +111,8 @@ router.post('/wallets/:id/credential_offer', wrap(async (req, res) => res.status
 router.post('/wallets/:id/deliveries', express.json({ limit: '8mb' }), wrap(async (req, res) => res.status(201).json(await dlv.receiveDelivery(req.params.id, req.body || {}))));
 router.post('/wallets/:id/deliveries/:did/evidence', wrap(async (req, res) => res.json(await dlv.receiveEvidence(req.params.id, req.params.did, req.body || {}))));
 router.post('/erds/evidence/verify', wrap(async (req, res) => res.json(await dlv.checkEvidence(req.body || {}).catch((e) => ({ ok: false, error: e.message })))));
+// which post-quantum algorithms this deployment signs, verifies and encrypts with (no secrets), so peers can choose
+router.get('/.well-known/btn-crypto', (_req, res) => res.json(sec.cryptoCapabilities()));
 router.get('/.well-known/btn-directory', (_req, res) => res.json(dir.directoryMetadata()));
 router.post('/directory/lookup', wrap(async (req, res) => res.json(await dir.lookup(req.body || {}, { ip: req.ip }))));
 router.get('/catalogue', wrap(async (_req, res) => res.json(await wb.catalogue())));

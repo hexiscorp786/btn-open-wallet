@@ -31,6 +31,8 @@ router.get('/admin/users', wrap(async (_req, res) => res.json({ users: await db.
 router.get('/admin/audit', wrap(async (_req, res) => res.json({ events: await db.query('select ts, wallet_id, actor, action, target, detail from audit_log order by id desc limit 300') })));
 router.get('/admin/audit/verify', wrap(async (_req, res) => res.json(await verifyAuditChain())));
 router.get('/admin/security', wrap(async (_req, res) => res.json({ readiness: sec.readiness(), checkpoint: await reg.latestCheckpoint() })));
+// which post-quantum standards BTN covers (NIST, CNSA 2.0, EU, BSI, ANSSI, NCSC, Canada, Australia, India, Japan, Korea, China, IETF), with gaps and a profile self-check
+router.get('/admin/security/standards', wrap(async (_req, res) => res.json(sec.standards())));
 router.get('/admin/security/cbom', wrap(async (_req, res) => res.set('content-disposition', 'attachment; filename="btn-open-wallet.cbom.json"').json(await sec.cbom())));
 router.post('/admin/registry/checkpoint', wrap(async (_req, res) => {
   await deliverAll();

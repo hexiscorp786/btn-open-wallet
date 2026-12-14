@@ -1,6 +1,6 @@
 import { config } from '../config.js';
 import { b64u } from './util.js';
-import { verify as joseVerify, PQ_ALGS } from './jose.js';
+import { verify as joseVerify, PQ_ALGS, setExperimental } from './jose.js';
 import { ensureKey, getSigner } from './keystore.js';
 import { resolveKey } from './did.js';
 
@@ -8,7 +8,7 @@ import { resolveKey } from './did.js';
 // Post-quantum companion signatures ("hybrid" JWTs), RFC 7515 compatible.
 //
 // BTN keeps its classical compact JWT (EdDSA / ES256) so every existing verifier keeps working, and adds a second
-// signature over the SAME payload segment with ML-DSA-65 (FIPS 204):
+// signature over the SAME payload segment with ML-DSA-65 (FIPS 204; ML-DSA-44/87, any SLH-DSA set or FN-DSA can be chosen):
 //
 //   companion = { protected: b64u({ alg: "ML-DSA-65", kid, typ }), signature: b64u(sig over `${protected}.${payloadB64}`) }
 //
@@ -17,6 +17,9 @@ import { resolveKey } from './did.js';
 // ML-DSA signature, so receipts, events and anchors signed today stay trustworthy ("harvest now, forge later").
 // ----------------------------------------------------------------------------
 
+setExperimental(config.pqExperimental); // FN-DSA (draft FIPS 206) stays refused unless PQ_EXPERIMENTAL=true
+
+const standardOf = (alg) => (alg.startsWith('ML-DSA') ? 'FIPS 204' : alg.startsWith('SLH-DSA') ? 'FIPS 205' : alg.startsWith('FN-DSA') ? 'draft FIPS 206' : 'post-quantum');
 export const pqEnabled = () => config.cryptoPolicy !== 'classic';
 export const pqRequired = () => config.cryptoPolicy === 'pq-required';
 
@@ -64,7 +67,7 @@ export async function verifyCompanion(jwt, comp, { expectDid } = {}) {
     const { publicJwk } = await resolveKey(ph.kid);
     if (publicJwk.alg !== ph.alg) throw new Error('key type does not match');
     const ok = joseVerify(publicJwk, `${comp.protected}.${p}`, b64u.dec(comp.signature), ph.alg);
-    return { present: true, ok, alg: ph.alg, kid: ph.kid, detail: ok ? `${ph.alg} (FIPS 204) post-quantum signature verified` : `${ph.alg} signature invalid` };
+    return { present: true, ok, alg: ph.alg, kid: ph.kid, detail: ok ? `${ph.alg} (${standardOf(ph.alg)}) post-quantum signature verified` : `${ph.alg} signature invalid` };
   } catch (e) {
     return { present: true, ok: false, detail: `Post-quantum signature not valid: ${e.message}` };
   }

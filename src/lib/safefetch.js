@@ -1,15 +1,16 @@
 import http from 'node:http';
 import https from 'node:https';
 import tls from 'node:tls';
+import { config } from '../config.js';
+import { PROFILES, pickTlsGroups } from './pqSuites.js';
 
-// Quantum-safe transport: offer the hybrid X25519MLKEM768 key exchange (ML-KEM-768 + X25519) first on every outbound
-// TLS 1.3 connection, falling back to classical groups for servers that do not have it. Needs OpenSSL 3.5+ (Node 22.20+).
-export const TLS_GROUPS = (() => {
-  try { tls.createSecureContext({ ecdhCurve: 'X25519MLKEM768' }); return 'X25519MLKEM768:X25519:P-256:P-384'; } catch { return null; }
-})();
+// Quantum-safe transport: offer the hybrid ML-KEM key exchange groups of the active profile first on every outbound TLS 1.3
+// connection (balanced: X25519MLKEM768, SecP256r1MLKEM768; high: SecP384r1MLKEM1024 first), then the classical groups, for servers
+// that do not have them. Needs OpenSSL 3.5+ (Node 22.20+); on an older runtime the list is empty and TLS stays classical.
+export const TLS_GROUP_LIST = pickTlsGroups(PROFILES[config.pqProfile].tls, (g) => tls.createSecureContext({ ecdhCurve: g }));
+export const TLS_GROUPS = TLS_GROUP_LIST.length ? [...TLS_GROUP_LIST, 'X25519', 'P-256', 'P-384'].join(':') : null;
 import dns from 'node:dns';
 import net from 'node:net';
-import { config } from '../config.js';
 
 // All outbound calls (DID resolution, status lists, issuer/verifier endpoints) go through here.
 // Calls to our own public URL are routed over loopback. Anything else must be https (unless

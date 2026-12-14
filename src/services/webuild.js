@@ -3,7 +3,7 @@ import { X509Certificate } from 'node:crypto';
 import { db } from '../db.js';
 import { config } from '../config.js';
 import { bad, nowSec, iso } from '../lib/util.js';
-import { thumbprint, publicOnly } from '../lib/jose.js';
+import { thumbprint, publicOnly, isKem } from '../lib/jose.js';
 import { canonicalize } from '../lib/jose.js';
 import { listKeys, getSigner, ensureKey } from '../lib/keystore.js';
 import { resolveDid } from '../lib/did.js';
@@ -198,7 +198,7 @@ const ml = (value) => [{ lang: 'en', value }];
 const uri = (uriValue) => ({ lang: 'en', uriValue });
 let loteSeq = 0;
 async function keyIdentity(did) {
-  const keys = (await listKeys(did)).filter((k) => k.public_jwk.alg !== 'X-Wing');
+  const keys = (await listKeys(did)).filter((k) => !isKem(k.public_jwk.alg));
   return { PublicKeyValues: keys.map((k) => ({ ...publicOnly(k.public_jwk), kid: k.did_url })), OtherIds: [did] };
 }
 export async function lote() {

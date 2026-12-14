@@ -14,6 +14,7 @@ const pages = [
   ['protocols', 'Open protocols', 'docs/PROTOCOLS.md'],
   ['interoperability', 'Interoperability', 'docs/INTEROPERABILITY.md'],
   ['security-architecture', 'Security and quantum safety', 'docs/SECURITY-ARCHITECTURE.md'],
+  ['pq-standards', 'Post-quantum standards by country', 'docs/PQ-STANDARDS.md'],
   ['plugins', 'Plugins for web apps', 'docs/PLUGINS.md'],
   ['webuild-alignment', 'WE BUILD alignment', 'docs/WEBUILD-ALIGNMENT.md'],
   ['standards', 'How standards are used', 'docs/STANDARDS.md'],

@@ -122,3 +122,9 @@ Signed-in: `/api/wallets/:id/offers` (+ `/accept`, `/decline`), `/endpoint`, `/r
 
 Signed-in API: `GET /api/interop` (profiles), `POST /api/interop/check-issuer { issuer }`, `POST /api/interop/check-request { request }` (read-only checks), `POST /api/wallets/{id}/import { credential }` (one credential, a JSON list, a VP or a credential response; answers `{ results: [{ ok, credential | error }] }`).
 Details and examples: [INTEROPERABILITY.md](INTEROPERABILITY.md).
+
+
+## Cryptography endpoints
+
+- `GET /.well-known/btn-crypto` (public): profile, signature and encryption algorithms this deployment offers and accepts, TLS groups. No secrets.
+- `GET /api/admin/security/standards` (admin): profile self-check, coverage per country or body with gaps, and the algorithm catalogue.

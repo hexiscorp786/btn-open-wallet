@@ -10,7 +10,7 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
-    "test": "node --test test/e2e.test.js test/crypto.test.js test/safefetch.test.js test/protocols-unit.test.js",
+    "test": "node --test test/e2e.test.js test/crypto.test.js test/safefetch.test.js test/protocols-unit.test.js test/pq-standards.test.js test/pq-profile-high.test.js",
     "build:site": "node scripts/build-site.mjs",
     "interop:check": "cd interop && npm install --no-audit --no-fund && node cross-check.mjs"
   },

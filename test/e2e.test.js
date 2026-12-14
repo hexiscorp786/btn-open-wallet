@@ -907,6 +907,22 @@ test('quantum safety: ML-DSA companion signatures, X-Wing encryption, post-quant
   const bom = (await admin.get('/api/admin/security/cbom')).json;
   assert.equal(bom.specVersion, '1.6');
   assert.ok(bom.components.some((c) => c.name.startsWith('ML-DSA-65') && c.cryptoProperties.algorithmProperties.nistQuantumSecurityLevel === 3));
+  assert.ok(bom.components.some((c) => c.name === 'SLH-DSA-SHA2-128s'));
+  assert.ok(bom.components.some((c) => c.name === 'X-Wing'));
+  // public description of what this deployment speaks (no secrets, no login)
+  const caps = (await new Client().get('/.well-known/btn-crypto')).json;
+  assert.equal(caps.profile, 'balanced');
+  assert.equal(caps.signatures.companion, 'ML-DSA-65');
+  assert.ok(caps.signatures.verifies.includes('SLH-DSA-SHAKE-256f') && caps.keyEncapsulation.offered.includes('X-Wing'));
+  assert.equal(caps.keyEncapsulation.standaloneMlKem, false);
+  // standards coverage report: honest about gaps
+  const std = (await admin.get('/api/admin/security/standards')).json;
+  const by = Object.fromEntries(std.jurisdictions.map((j) => [j.id, j]));
+  assert.equal(by['kr-kpqc'].status, 'gap');
+  assert.equal(by.cn.status, 'watch');
+  assert.ok(by['us-nist'].gaps.some((g) => g.id === 'LMS'));
+  assert.ok(std.algorithms.some((a) => a.id === 'ML-KEM-1024' && a.enabled));
+  assert.ok(std.algorithms.some((a) => a.id === 'FN-DSA-512' && a.enabled === false));
 });
 
 // ---- a software passkey (WebAuthn) authenticator, for tests only

@@ -76,3 +76,8 @@ Strict Content-Security-Policy (no inline scripts), CSRF guard, `frame-ancestors
 
 ## 6. Honest limits
 This is a reference implementation, not a certified product. Keys are encrypted in the database (use an HSM / KMS in production; `src/lib/keystore.js` is the seam). The post-quantum code uses the audited `@noble/post-quantum` library, not a FIPS-validated module. Injection detection reduces risk but cannot catch every phrasing; the real control is that nothing is shared without a person. A security review and penetration test are still needed before real use.
+
+
+## Post-quantum standards and national profiles
+
+All of FIPS 203/204/205 (plus experimental draft FIPS 206), the hybrid KEMs and the country-by-country coverage are in [PQ-STANDARDS.md](PQ-STANDARDS.md). Choose a profile with `PQ_PROFILE`.

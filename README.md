@@ -15,8 +15,8 @@ The wallet **stores, links, tracks and presents** credentials. It **never issues
 |---|---|
 | Credential data model | **W3C Verifiable Credentials 2.0** |
 | Securing a credential (5 formats) | **SD-JWT (RFC 9901)** as `vc+sd-jwt`; **IETF SD-JWT VC** (`dc+sd-jwt`, EU / HAIP); **ISO/IEC 18013-5 mdoc** (`mso_mdoc`, EU wallets); **VC-JOSE-COSE** (`jwt_vc_json`); **VC Data Integrity** JSON-LD (`ldp_vc`: `eddsa-jcs-2022`, `eddsa-rdfc-2022`, **Ed25519Signature2020** for MOSIP Inji / Sunbird RC, `ecdsa-jcs-2019`, optional post-quantum **ML-DSA-44** hybrid) |
-| Keys and signatures | **EdDSA / Ed25519**, **ES256 / P-256**; post-quantum **ML-DSA-44/65/87 (FIPS 204)**, **SLH-DSA (FIPS 205)**, **X-Wing / ML-KEM-768 (FIPS 203)**; JWS, JWE, JWK, JWT; X.509 |
-| Quantum safety | Hybrid ML-DSA companion signatures on consent receipts, events and webhooks; a post-quantum anchor for every credential; ML-DSA + SLH-DSA registry checkpoints; X-Wing encrypted answers; X25519MLKEM768 TLS; CycloneDX CBOM |
+| Keys and signatures | **EdDSA / Ed25519**, **ES256 / P-256**; post-quantum **ML-DSA-44/65/87 (FIPS 204)**, **SLH-DSA, all 12 sets (FIPS 205)**, **ML-KEM-512/768/1024 (FIPS 203)** with hybrids **X-Wing, ML-KEM-768+P-256, ML-KEM-1024+P-384**, experimental **FN-DSA** (draft FIPS 206); JWS, JWE, JWK, JWT; X.509 |
+| Quantum safety | Hybrid ML-DSA companion signatures on consent receipts, events and webhooks; a post-quantum anchor for every credential; ML-DSA + SLH-DSA registry checkpoints; hybrid ML-KEM encrypted answers; hybrid ML-KEM TLS groups; CycloneDX CBOM; `PQ_PROFILE` for national guidance (NIST, NSA CNSA 2.0, EU, Germany, France, UK, Canada, Australia, India, Japan, Korea): see [docs/PQ-STANDARDS.md](docs/PQ-STANDARDS.md) |
 | Against AI-agent and phishing attacks | Prompt-injection cleaning and flags, look-alike detection, **passkeys (WebAuthn)**, step-up for risky actions, scoped app / agent tokens with human approval, rate and velocity limits |
 | Identifiers | **did:web**, **did:key**, **did:jwk** |
 | Revocation and suspension | **W3C Bitstring Status List**, **IETF Token Status List** |
